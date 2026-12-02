@@ -145,7 +145,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:14px}
 .dots i.now{background:var(--good)}
 .scene{display:flex;align-items:flex-end;gap:6px;margin:10px 0 14px}
 .scene .robot{width:88px;height:103px}
-.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;flex:1;min-height:84px;margin-bottom:34px;overflow-wrap:anywhere}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;flex:1;min-height:150px;margin-bottom:34px;overflow-wrap:anywhere}
 .bubble::before{content:"";position:absolute;left:-10px;bottom:18px;border:8px solid transparent;border-right:10px solid var(--line);border-left:0}
 .bubble.bad{border-color:var(--bad)}
 .bubble.ok{border-color:var(--good)}
@@ -164,7 +164,7 @@ pre{margin:0;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 .cat small.pr{display:block;margin-top:3px;font-weight:700}.bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.bar b{display:block;height:100%;background:#2ecc71;border-radius:3px}
 .keys{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .keys button{background:var(--card);color:var(--text);border:2px solid var(--line);padding:6px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
-textarea{width:100%;min-height:110px;resize:vertical;background:var(--code);color:var(--code-t);border:2px solid transparent;border-radius:14px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}
+textarea{width:100%;min-height:110px;max-height:70vh;resize:vertical;overflow-y:auto;background:var(--code);color:var(--code-t);border:2px solid transparent;border-radius:14px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}
 textarea:focus{border-color:var(--accent);outline:0}
 .row{display:grid;gap:10px;margin-top:12px}
 .stars{font-size:44px;text-align:center;margin:8px 0}
@@ -341,7 +341,17 @@ function run(code,inputs){
 /* ---------- урок ---------- */
 /* мягкое сравнение ответов: регистр, лишние пробелы, знаки препинания и ё/е не важны */
 const Q=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/(\d)\.(\d)/g,'$1\u0001$2').replace(/[.,;:!?"'`«»“”„‘’()\[\]{}<>…—–_]/g,' ').replace(/\u0001/g,'.').replace(/[ \t\r\f\v\u00a0]+/g,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
-const eq=(a,b)=>{const x=Q(a),y=Q(b);if(x===''||y==='')return String(a).trim()===String(b).trim();return x===y};
+let typoHint='';
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function noteTypo(a,b){
+  const A=Q(a).split('\n'),B=Q(b).split('\n');if(A.length!==B.length)return;
+  const rawA=String(a).trim().split('\n'),rawB=String(b).trim().split('\n');
+  for(let i=0;i<A.length;i++)if(A[i]!==B[i]){
+    const x=A[i],y=B[i],n=Math.max(x.length,y.length);
+    if(n>=3&&lev(x,y)<=Math.max(1,Math.round(n*.2)))typoHint=`Похоже, опечатка: ты написал «${rawA[i]||''}», а нужно «${rawB[i]||''}». Регистр букв не важен.`;
+    return}
+}
+const eq=(a,b)=>{const x=Q(a),y=Q(b);if(x===''||y==='')return String(a).trim()===String(b).trim();if(x===y)return true;if(!typoHint)noteTypo(a,b);return false};
 const NAME_OK=(a,b)=>a.includes('Аня')&&!a.includes('Макс')&&b.includes('Макс')&&!b.includes('Аня');
 const L1=[
 {say:"**Привет, я Бип**\nЯ робот-учитель. Понимаю только язык Python.\n\n**Что такое программа**\nЭто список команд. Я выполняю их по порядку: сверху вниз.\n\n**Честное предупреждение**\nЯ сержусь, когда в коде ошибки. Чем больше ошибок, тем сильнее злюсь!"},
@@ -780,6 +790,13 @@ const SAVED={};
 const SENT={};
 const DR={};
 function saveState(){SAVED[LV]={step,total,log:[...log],passed:[...passed]}}
+/* черновик живёт 5 минут после последнего изменения кода */
+const STORE_KEY='bip-py-draft',KEEP_MS=5*60*1000;
+let lastKeep=0;
+function readDraft(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){return null}}
+function persist(){try{const p=readDraft();lastKeep=(p&&(p.keep||p.ts))||lastKeep||Date.now();localStorage.setItem(STORE_KEY,JSON.stringify({keep:lastKeep,lesson:location.hash==='#lesson',LV,step,total,log,passed,SAVED,DR}))}catch(e){}}
+function touch(){lastKeep=Date.now();persist()}
+function restoreDraft(){const s=readDraft();if(!s)return;if(Date.now()-(s.keep||s.ts||0)>KEEP_MS){try{localStorage.removeItem(STORE_KEY)}catch(e){}return}lastKeep=s.keep||s.ts;Object.assign(SAVED,s.SAVED||{});Object.assign(DR,s.DR||{});if(s.lesson&&s.LV)start(s.LV)}
 const D={},P={};try{Object.keys(localStorage).filter(k=>/^py\d/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
 
 const CATS=[['Ввод и вывод','Команды print и input','💬',1],['Числа: int и float','Целые и дробные числа','🔢',2],['Переменные','Коробочки с именами','📦',3],['Математика','Считаем с переменными','➕',4],['Ветвление','Если… то…','🔀',5],['Цикл for','Повторяем нужное число раз','🔁',6],['Цикл while','Повторяем, пока условие верно','⏳',7],['Практика','Решаем задачи','🏆',8]];
@@ -800,6 +817,7 @@ addEventListener("hashchange",()=>{
 function nav(){const p=$('#prev'),f=$('#fwd');p.disabled=step<=0;f.disabled=!(passed[step]&&step<STEPS.length-2)}
 $('#prev').onclick=()=>{if(step>0){step--;show()}};
 $('#fwd').onclick=()=>{if(passed[step]&&step<STEPS.length-2){step++;show()}};
+restoreDraft();
 
 const GR=[[0,5,'0','Идеальный программист','Ни разу не разозлил меня! Мои шестерёнки поют!'],[2,4,'1–2','Отличный программист','Я почти не сердился. Очень чисто!'],[5,3,'3–5','Хороший программист','Иногда я хмурился, но ты быстро всё исправлял.'],[10,2,'6–10','Упорный ученик','Было жарковато, но ты не сдался — это главное!'],[17,1,'11–17','Начинающий программист','Я пару раз закипал. Зато теперь ты знаешь, где ошибаешься. Пройди ещё раз!'],[1e9,1,'18+','Терпеливый ученик','Я был в ярости, но ты дошёл до конца. Пройди ещё раз — станет легче!']];
 /* ---------- отправка результата учителю ---------- */
@@ -880,7 +898,7 @@ function say(t,kind){clearInterval(typer);const b=$('#bubble');b.className='bubb
   if(ci>=sg[1].length){si++;ci=0}
  },16)}
 function start(lv){LV=lv||LV;STEPS=[0,L1,L2,L3,L4,L5,L6,L7,L8][LV];const sv=SAVED[LV];step=sv?sv.step:0;total=sv?sv.total:0;log=sv?[...sv.log]:[];passed=sv?[...sv.passed]:STEPS.map(()=>false);if(location.hash!=="#lesson")location.hash="lesson";$('#menu').classList.add('hide');$('#lesson').classList.remove('hide');show()}
-function show(){const s=STEPS[step];fails=0;lastTry='';mood('idle');meter(0);
+function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';typoHint='';mood('idle');meter(0);
  $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
  nav();
  const p=$('#panel');
@@ -893,30 +911,39 @@ function show(){const s=STEPS[step];fails=0;lastTry='';mood('idle');meter(0);
  say(s.say);
  p.innerHTML=`<div class="task">📝 ${rich(s.task)}</div>
  <div class="keys">${(LV===1?['print()','input()','""',"''",'=',',']:LV===2?['print()','int()','float()','input()','+','-','*','/']:LV===3?['print()','input()','int()','float()','=','+','-','*','/',',']:LV===4?['print()','input()','int()','float()','round()','abs()','()','=','+=','**','//','%']:LV===5?['print()','input()','int()','if ','elif ','else:','⇥'.replace('⇥','    '),'==','!=','>=','<=','and','or','not','%']:LV===6?['print()','input()','int()','for i in ','range()','if ','break','continue','+=',':','⇥'.replace('⇥','    '),'==','%','*','**']:LV===7?['print()','input()','int()','while ','if ','else:','break','continue','+=','-=','*=',':','⇥'.replace('⇥','    '),'==','!=','<','>','%','//']:['print()','input()','int()','float()','round()','if ','elif ','else:','for i in ','range()','while ','break','==','!=','>=','<=','%','//','+=',':','⇥'.replace('⇥','    ')]).map(k=>`<button type="button" data-k="${esc(k)}">${esc(k.trim()?k:'⇥ отступ')}</button>`).join('')}</div>
- <textarea id="ed" rows="4" placeholder="${esc(s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+ <textarea id="ed" rows="3" placeholder="${esc(s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
  <div class="lab">Что получилось</div><div class="out" id="con"><pre> </pre></div>
  <div class="row"><button class="btn" id="go">Запустить ▶</button></div>`;
  const ed=$('#ed');
  const dk=LV+':'+step;
  if(DR[dk])ed.value=DR[dk];
- ed.oninput=()=>{DR[dk]=ed.value};
+ ed.oninput=()=>{DR[dk]=ed.value;touch();grow()};
+ const grow=()=>{ed.style.height='auto';const b=ed.offsetHeight-ed.clientHeight;ed.style.height=Math.max(110,ed.scrollHeight+b)+'px'};
+ grow();
  if(passed[step]&&DR[dk]){ed.readOnly=true;const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');try{$('#con').innerHTML=`<pre>${esc(run(ed.value,s.inp||[]))||' '}</pre>`}catch(e){}}
  p.querySelector('.keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const a=ed.selectionStart;
-  ed.setRangeText(k,a,ed.selectionEnd,'end');if(k.length>1&&/[)"']$/.test(k))ed.setSelectionRange(a+k.length-1,a+k.length-1);ed.focus()};
+  ed.setRangeText(k,a,ed.selectionEnd,'end');if(k.length>1&&/[)"']$/.test(k))ed.setSelectionRange(a+k.length-1,a+k.length-1);ed.focus();grow()};
  $('#go').onclick=()=>{if($('#go').dataset.ok){step++;show();return}
   const code=ed.value,con=$('#con');
   if(!code.trim()){say('Тут пусто! Напиши команду — иначе мне нечего проверять.','bad');return}
   if(code===lastTry){say('Такой код ты уже запускал, и я уже сказал, в чём ошибка. Поменяй что-нибудь и попробуй снова!','bad');return}
   lastTry=code;
-  try{const o=run(code,s.inp||[]);con.className='out';con.innerHTML=`<pre>${esc(o)||' '}</pre>`;
+  try{const o=run(code,s.inp||[]);con.className='out';con.innerHTML=`<pre>${esc(o)||' '}</pre>`;typoHint='';
    const bad=s.check(code,i=>run(code,i));
-   if(bad){fail(bad,s);return}
+   if(bad){let exp='';try{if(s.sol)exp=run(s.sol,s.inp||[])}catch(e){}
+    const soft=exp!==''&&!eq(o,exp);
+    if(soft){const cut=x=>{const t=String(x).trim();return t?'«'+t.slice(0,160)+(t.length>160?'…':'')+'»':'(пусто)'};
+     fail(`Код сработал, но текст вывода не тот.\nТы вывел: ${cut(o)}\n${bad}`,s,true);return}
+    fail(bad,s);return}
    passed[step]=true;nav();mood('happy');meter(0);say(fails>=3?pick(CALM):pick(OK),'ok');
    const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');ed.readOnly=true;
   }catch(e){con.className='out err';con.innerHTML=`<pre>${esc(e.message)}</pre>`;fail(e.message,s)}};
 }
-function fail(msg,s){fails++;total++;log[step]=fails;const L=Math.min(fails,4);mood('angry',L);meter(fails);
+function fail(msg,s,soft){fails++;total++;log[step]=fails;const L=Math.min(fails,4);
+ if(soft){mood('idle');meter(0);let t='Почти получилось! '+msg;if(fails>=2)t+='\nПодсказка: '+s.hint;if(fails>=6)t+='\nВот ответ, перепиши его сам:\n'+s.sol;say(t,'bad');return}
+ mood('angry',L);meter(fails);
  let t=pick(BAD[L-1])+' '+msg;
+ if(typoHint){mood('idle');meter(0);t='Почти получилось! '+typoHint+' '+msg}
  if(fails>=2)t+='\nПодсказка: '+s.hint;
  if(fails>=6)t+='\nВот ответ, перепиши его сам:\n'+s.sol;
  say(t,'bad');

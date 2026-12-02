@@ -409,7 +409,7 @@ def for_task_5(app, input_value):
     app.clear_task()
     app.field(7,7)
     app.robot.start_pos(1,1)
-    for i in range(2,7):
+    for i in range(2,8):
         app.mark_cell_to_fill(i,i)
     app.add_end_position(7,7)
     app.save_environment_to_memory()

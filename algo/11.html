@@ -203,6 +203,12 @@ var cur='html',MARK='\u0001';
 var st={fs:14},ts=0,dref=null,dirty=false,dt;
 var TB=[],act=0,tid=0;
 function mkTab(o){o=o||{};return{id:++tid,name:o.name||'index.html',html:o.html||'',base:o.base||'',sel:0,sc:0,con:[],errs:0,fr:null,seq:0}}
+/* прогресс живёт TTL после закрытия; позже — стартуем с пустого */
+var TTL=7*60*1000,AK='lve3a';
+function alive(){try{localStorage.setItem(AK,Date.now())}catch(e){}}
+try{var l0=JSON.parse(localStorage.getItem('lve3')||'null'),la=+localStorage.getItem(AK)||(l0&&l0.ts)||0;
+  if((l0||localStorage.getItem('lve2'))&&Date.now()-la>=TTL){localStorage.removeItem('lve3');localStorage.removeItem('lve2')}}catch(e){}
+alive();setInterval(alive,5000);addEventListener('pagehide',alive);addEventListener('beforeunload',alive);
 try{var l=JSON.parse(localStorage.getItem('lve3')||'null');
   if(l){st.fs=l.fs||14;ts=l.ts||0;
     if(l.tabs&&l.tabs.length){TB=l.tabs.map(function(x){return mkTab(x)});act=Math.max(0,Math.min(l.act||0,TB.length-1))}
@@ -226,7 +232,7 @@ function setFs(n){st.fs=Math.max(10,Math.min(28,n));applyFs();highlight();persis
     var u=await claude.use('user'),db=await claude.use('db');if(!u||!db)return;
     var id=await u.id();dref=db.collection('data/users/'+id).doc('editor');
     var sn=await dref.get(),d=sn.exists&&sn.data();
-    if(d&&(d.ts||0)>ts&&!dirty){
+    if(d&&(d.ts||0)>ts&&!dirty&&Date.now()-(d.alive||d.ts||0)<TTL){
       st.fs=d.fs||st.fs;ts=d.ts;TB=(d.tabs&&d.tabs.length?d.tabs:[{html:d.html}]).map(function(x){return mkTab(x)});act=Math.max(0,Math.min(d.act||0,TB.length-1));loadActive(false);applyFs();runAll();
       try{localStorage.setItem('lve3',JSON.stringify(d))}catch(e){}
     }else if(ts)flush();
@@ -292,7 +298,7 @@ async function build(prev,txt,bs){
 }
 var timer;
 function snap(){var t=TB[act];if(!t)return;t.html=T.html.value;t.name=$('fn').value.trim()||t.name;t.base=base;t.sel=T.html.selectionStart;t.sc=T.html.scrollTop}
-function pack(){snap();return{tabs:TB.map(function(t){return{name:t.name,html:t.html,base:t.base}}),act:act,html:TB[act].html,fs:st.fs,ts:ts}}
+function pack(){snap();return{tabs:TB.map(function(t){return{name:t.name,html:t.html,base:t.base}}),act:act,html:TB[act].html,fs:st.fs,ts:ts,alive:Date.now()}}
 function frameOf(t){
   if(!t.fr){var f=document.createElement('iframe');f.title='Результат';f.setAttribute('sandbox','allow-scripts allow-modals allow-forms allow-popups');$('frames').appendChild(f);t.fr=f}
   t.fr.style.display=t===TB[act]?'':'none';return t.fr;
@@ -961,7 +967,7 @@ async function rescan(){
 }
 async function openDir(){
   if(window.showDirectoryPicker){
-    try{FH=await showDirectoryPicker({mode:'readwrite'});root=FH.name;await rescan();pickHtml();return}
+    try{FH=await showDirectoryPicker({mode:'readwrite'});root=FH.name;saveSH(FH);await rescan();pickHtml();return}
     catch(e){FH=null;if(e&&e.name==='AbortError')return;toast('Браузер не пустил в эту папку — выберите через список')}
   }
   $('dfile').click();
@@ -1577,6 +1583,32 @@ function openFiles(fs){
   if(added&&!htmls.length)runAll();
 }
 $('file').onchange=function(){var fs=[].slice.call(this.files);this.value='';openFiles(fs)};
+
+/* ---------- «Открыть» начинает с папки сайта ---------- */
+var SH=null;
+function idb(mode,fn){return new Promise(function(ok,no){
+  try{var r=indexedDB.open('site-folder',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('h')};
+  r.onerror=function(){no(r.error)};
+  r.onsuccess=function(){var tx=r.result.transaction('h',mode),q=fn(tx.objectStore('h'));
+    tx.oncomplete=function(){ok(q&&q.result)};tx.onerror=function(){no(tx.error)}}}catch(e){no(e)}})}
+function saveSH(h){SH=h;idb('readwrite',function(o){o.put(h,'dir')}).catch(function(){})}
+idb('readonly',function(o){return o.get('dir')}).then(function(h){if(h&&!SH)SH=h}).catch(function(){});
+$('open').addEventListener('click',async function(e){
+  var h=FH||SH;
+  if(!h||!window.showOpenFilePicker)return;           // нет папки — обычный диалог
+  e.preventDefault();
+  var fs;
+  try{
+    var hs=await showOpenFilePicker({multiple:true,startIn:h,id:'site-open'});
+    fs=await Promise.all(hs.map(function(x){return x.getFile()}));
+  }catch(err){
+    if(err&&err.name==='AbortError')return;
+    $('file').click();return;                          // что-то не так — обычный диалог
+  }
+  openFiles(fs);
+});
+
 async function readEntry(en,pre,out){
   if(en.isFile){await new Promise(function(ok){en.file(function(f){out[pre+en.name]=f;ok()},ok)})}
   else if(en.isDirectory){
@@ -1610,7 +1642,7 @@ $('save').onclick=async function(){
   if(!/\.(html?|txt|md)$/i.test(name))name+='.html';
   var txt=T.html.value;
   if(!FH&&window.showDirectoryPicker){
-    try{FH=await showDirectoryPicker({mode:'readwrite'});root=FH.name}
+    try{FH=await showDirectoryPicker({mode:'readwrite'});root=FH.name;saveSH(FH)}
     catch(e){FH=null;if(e&&e.name==='AbortError')return}
   }
   if(FH){
