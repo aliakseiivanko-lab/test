@@ -260,8 +260,13 @@ function loadV(v){S.stop=false;clearRes();
 function goTab(i){if(i==cur||!canLeave())return;T[cur].t=$('ta').value;T[cur].v=snap();cur=i;loadV(T[cur].v);tabs();persist()}
 /* ---------- вкладки с кодом и файлы ---------- */
 let T=[{n:'Program 1',t:'',task:null,rs:false,v:null}],cur=0,cnt=1;
-/* при запуске редактор всегда пустой: прошлый текст не восстанавливаем */try{localStorage.removeItem('robotTabs')}catch(_){}
-const persist=()=>{};
+/* кеш на 5 минут: прогресс переживает случайный перезапуск, но не переход к другому ученику */
+const DKEY='algo10-draft',KEEP_MS=5*60*1000;
+let lastKeep=0;
+try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.t)&&d.t.length&&Date.now()-(d.keep||0)<KEEP_MS){T=d.t;cur=Math.max(0,Math.min(d.c||0,T.length-1));cnt=d.cnt||T.length;lastKeep=d.keep||Date.now()}else localStorage.removeItem(DKEY)}catch(_){try{localStorage.removeItem(DKEY)}catch(__){}}
+const persist=()=>{try{T[cur].t=$('ta').value;T[cur].v=snap();lastKeep=Date.now();localStorage.setItem(DKEY,JSON.stringify({keep:lastKeep,t:T,c:cur,cnt}))}catch(_){}};
+addEventListener('beforeunload',persist);addEventListener('pagehide',persist);
+setInterval(persist,5000);
 function tabs(){const b=$('tabs');b.innerHTML='';T.forEach((t,i)=>{const d=document.createElement('div');d.className='tab'+(i==cur?' on':'');d.textContent=t.n;d.onclick=()=>goTab(i);d.oncontextmenu=e=>{e.preventDefault();tabMenu(e,i)};b.append(d)});$('ta').value=T[cur].t;hlRender();syncTask()}
 const newTab=(n,t,task)=>{if(!canLeave())return;T[cur].t=$('ta').value;T[cur].v=snap();T.push({n:n||'Program '+(++cnt),t:t||'',v:null,task});cur=T.length-1;loadV(null);tabs();persist()};
 const closeAt=i=>{if(T.length<2)return toast('Нельзя закрыть последнюю вкладку');if(i==cur&&!canLeave())return;T[cur].t=$('ta').value;T.splice(i,1);if(i<cur)cur--;else if(i==cur){cur=Math.min(cur,T.length-1);loadV(T[cur].v)}tabs();persist()};
@@ -420,7 +425,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey&&e.key=='Enter'){e.preventDefault();
  ['return','Отменить последнее действие',ed('undo')],['restore','Повторить последнее действие',ed('redo')],['reset','Сбросить задание и поле',reset]
 ].forEach(([ic,t,f])=>{const b=document.createElement('button');b.title=t;b.innerHTML=`<img src="${I[ic]}" alt="">`;b.onmousedown=e=>e.preventDefault();b.onclick=f;$('tb').append(b)});
 $('tb').insertAdjacentHTML('beforeend','<span id="sel">Выбранное задание: None</span>');
-tabs();stat('Готово к работе');refreshProgress();
+tabs();if(T[cur].v)loadV(T[cur].v);else stat('Готово к работе');refreshProgress();
 
 </script>
 <script>

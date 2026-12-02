@@ -1574,7 +1574,7 @@ function goTab(i){if(i==cur||!canLeave())return;T[cur].t=$('ta').value;T[cur].v=
 /* ---------- вкладки с кодом и файлы ---------- */
 let T=[{n:'Program 1',t:''}],cur=0,cnt=1;
 /* восстанавливаем прогресс, только если страницу закрыли меньше TTL назад; иначе стартуем с пустого */
-const TTL=7*60*1000;
+const TTL=5*60*1000;
 try{const ts=+localStorage.getItem('robotTabsTs')||0,raw=localStorage.getItem('robotTabs');
  if(raw&&ts&&Date.now()-ts>=0&&Date.now()-ts<TTL){const d=JSON.parse(raw);
   if(d&&Array.isArray(d.t)&&d.t.length&&d.c>=0&&d.c<d.t.length){T=d.t;cur=d.c;cnt=d.cnt||T.length}}

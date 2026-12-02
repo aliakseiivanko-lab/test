@@ -204,8 +204,8 @@ var cur='html',MARK='\u0001';
 var st={fs:14},ts=0,dref=null,dirty=false,dt;
 var TB=[],act=0,tid=0;
 function mkTab(o){o=o||{};return{id:++tid,name:o.name||'index.html',html:o.html||'',base:o.base||'',sel:0,sc:0,con:[],errs:0,fr:null,seq:0}}
-/* прогресс живёт TTL после закрытия; позже — стартуем с пустого */
-var TTL=7*60*1000,AK='lve3a';
+/* прогресс живёт 5 минут после закрытия; позже — стартуем с пустого */
+var TTL=5*60*1000,AK='lve3a';
 function alive(){try{localStorage.setItem(AK,Date.now())}catch(e){}}
 try{var l0=JSON.parse(localStorage.getItem('lve3')||'null'),la=+localStorage.getItem(AK)||(l0&&l0.ts)||0;
   if((l0||localStorage.getItem('lve2'))&&Date.now()-la>=TTL){localStorage.removeItem('lve3');localStorage.removeItem('lve2')}}catch(e){}

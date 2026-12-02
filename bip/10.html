@@ -489,7 +489,16 @@ function pick(a){let b=bags.get(a)||[];if(!b.length){b=[...a].sort(()=>Math.rand
 function meter(f){$('#mfill').style.width=Math.min(f,5)*20+'%';$('#mlab').textContent=LAB[Math.min(f,4)]}
 let step=0,fails=0,total=0,log=[],typer=null,passed=[],lastTry='';
 const SAVED={};
+const DR={};
 function saveState(){SAVED[LV]={step,total,log:[...log],passed:[...passed]}}
+/* черновик живёт 5 минут после последнего изменения */
+const STORE_KEY='bip-arr-draft',KEEP_MS=5*60*1000;
+let lastKeep=0;
+function readDraft(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){return null}}
+function persist(){try{lastKeep=lastKeep||Date.now();localStorage.setItem(STORE_KEY,JSON.stringify({keep:lastKeep,lesson:location.hash==='#lesson',LV,step,total,log,passed,SAVED,DR}))}catch(e){}}
+function touch(){lastKeep=Date.now();persist()}
+function restoreDraft(){const s=readDraft();if(!s)return;if(Date.now()-(s.keep||s.ts||0)>KEEP_MS){try{localStorage.removeItem(STORE_KEY)}catch(e){}return}lastKeep=s.keep||s.ts;Object.assign(SAVED,s.SAVED||{});Object.assign(DR,s.DR||{});if(s.lesson&&s.LV)start(s.LV)}
+setInterval(touch,5000);addEventListener('pagehide',persist);addEventListener('beforeunload',persist);
 const D={},P={};try{Object.keys(localStorage).filter(k=>/^arr\d/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
 
 const CATS=[['Что такое массив','Список значений, индексы, ввод-вывод','🗂️',1],['Считаем с массивом','Суммы, произведения, среднее','➕',2],['Поиск в массиве','Линейный поиск: один и все','🔍',3],['Максимум и минимум','Самый большой и самый маленький','🏅',4],['Преобразование массива','Меняем и отбираем элементы','🛠️',5]];
@@ -502,7 +511,7 @@ function record(){const n=STEPS.length-1,pct=Math.min(100,Math.round(step/n*100)
  const done=STEPS.slice(0,Math.min(step,n)).map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null),clean=done.filter(x=>!x).length,err=done.reduce((a,b)=>a+b,0);
  let q='ещё без заданий';if(done.length){const a=err/done.length;q=err===0?'🏆 Идеально':a<=.5?'🌟 Отлично':a<=1.5?'👍 Хорошо':a<=3?'🙂 Неплохо':'💪 Нужна тренировка';q+=`<br>С первого раза: ${clean} из ${done.length}`}
  const old=P[LV];if(!old||pct>=old.pct)P[LV]={pct,t:`${pct}% · ${q}`}}
-function toMenu(){clearInterval(typer);record();saveState();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
+function toMenu(){clearInterval(typer);record();saveState();persist();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
 $('#back').onclick=()=>{if(location.hash==="#lesson")history.back();else toMenu()};
 addEventListener("hashchange",()=>{
  if(location.hash==="#lesson"){$('#menu').classList.add('hide');$('#lesson').classList.remove('hide')}
@@ -526,13 +535,13 @@ function finish(){const gi=GR.findIndex(x=>total<=x[0]),g=GR[gi];
  <div class="lab">Как ставятся звёзды</div>
  <div class="tbl">${GR.map((x,i)=>`<div class="${i===gi?'me':''}"><span>${x[2]}</span><span>${'⭐'.repeat(x[1])}</span><span>${x[3]}</span></div>`).join('')}</div>
  <div class="row"><button class="btn" id="again">Пройти заново и разозлить Бипа меньше</button><button class="btn good" id="home">В меню</button></div></div>`;
- $('#again').onclick=()=>{delete SAVED[LV];start(LV)};$('#home').onclick=()=>$('#back').click()}
+ $('#again').onclick=()=>{delete SAVED[LV];Object.keys(DR).forEach(k=>{if(k.startsWith(LV+':'))delete DR[k]});start(LV)};$('#home').onclick=()=>$('#back').click()}
 function mood(m,l){const r=$('#r1');r.className='robot';void r.offsetWidth;r.className='robot '+m+(l?' a'+l:'')}
 function say(t,kind){clearInterval(typer);const b=$('#bubble');b.className='bubble '+(kind||'');b.textContent='';let i=0;
  const r=$('#r1');if(!r.classList.contains('happy')&&!r.classList.contains('angry'))r.classList.add('talk');
  typer=setInterval(()=>{b.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(typer);r.classList.remove('talk')}},16)}
 function start(lv){LV=lv||LV;STEPS=[0,L1,L2,L3,L4,L5][LV];const sv=SAVED[LV];step=sv?sv.step:0;total=sv?sv.total:0;log=sv?[...sv.log]:[];passed=sv?[...sv.passed]:STEPS.map(()=>false);if(location.hash!=="#lesson")location.hash="lesson";$('#menu').classList.add('hide');$('#lesson').classList.remove('hide');show()}
-function show(){const s=STEPS[step];fails=0;lastTry='';mood('idle');meter(0);
+function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';mood('idle');meter(0);
  $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
  nav();
  const p=$('#panel');
@@ -549,6 +558,9 @@ function show(){const s=STEPS[step];fails=0;lastTry='';mood('idle');meter(0);
  <div class="lab">Что получилось</div><div class="out" id="con"><pre> </pre></div>
  <div class="row"><button class="btn" id="go">Запустить ▶</button></div>`;
  const ed=$('#ed');
+ const dk=LV+':'+step;
+ if(DR[dk])ed.value=DR[dk];
+ ed.oninput=()=>{DR[dk]=ed.value;touch()};
  p.querySelector('.keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const a=ed.selectionStart;
   ed.setRangeText(k,a,ed.selectionEnd,'end');if(k.length>1&&/[)"]$/.test(k))ed.setSelectionRange(a+k.length-1,a+k.length-1);ed.focus()};
  $('#go').onclick=()=>{if($('#go').dataset.ok){step++;show();return}
@@ -570,6 +582,7 @@ function fail(msg,s){fails++;total++;log[step]=fails;const L=Math.min(fails,4);m
  say(t,'bad');
  if(L<3)setTimeout(()=>{if($('#r1').classList.contains('angry'))mood('idle')},1600)}
 
+restoreDraft();
 /* ---------- «На главную» с анимацией Бипа ---------- */
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 $('#ovRobot').innerHTML=ROBOT;
