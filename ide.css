@@ -1,0 +1,35 @@
+/* Алгоритмическая лаборатория (страницы с редактором): тема-наклейки поверх старых стилей */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap");
+body{background:#f3f6ff;color:#1d2233;font-family:"Nunito",system-ui,"Segoe UI",Arial,sans-serif}
+:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
+#mb{background:#fff;border-bottom:2.5px solid #1d2233}
+.m:hover,.m.open,.it:hover,.it.open,.ai:hover,.ai.on,#tb button:hover,#tk-bar button:hover{background:#ffe3c2}
+.dd,#tm,#ac{border:2px solid #1d2233;border-radius:10px;box-shadow:4px 4px 0 #1d2233}
+#tb{background:#f3f6ff;border-bottom:2px solid #1d2233}
+#tb button,#tk-bar button,.rw button,#bar button{background:#fff;border:2px solid #1d2233;border-radius:8px;box-shadow:2px 2px 0 #1d2233}
+#tb button:active{transform:translate(1px,1px);box-shadow:0 0 0 #1d2233}
+#tk-chk{background:#bdf0d0!important;border-color:#1d2233!important}
+.tab{background:#e3e9fb;border:2px solid #1d2233;border-bottom:0;border-radius:10px 10px 0 0;font-weight:700}
+.tab.on{background:#ffb347;font-weight:800}
+#ew{border:2px solid #1d2233;border-radius:0 10px 10px 10px;overflow:hidden}
+#ta,#hv{border-color:transparent}
+#out,#tp,#cw1,#task,.cw{border:2px solid #1d2233;border-radius:10px}
+#tp,#cw1{overflow:hidden}
+#tp .th,#cw1 .th,.wh{background:#ffe3c2;border-bottom:2px solid #1d2233;font-weight:800}
+.win{border:2.5px solid #1d2233;border-radius:12px;box-shadow:6px 6px 0 #1d2233}
+#task{background:#fff3d6}
+.hp h4{color:#1d2233;border-bottom:3px solid #ffb347}
+#mb .home{color:#1d2233;background:#ffb347;border-right:2px solid #1d2233;font-weight:800}
+#mb .home:hover,#mb .home:focus-visible{background:#ff9d3d}
+#prog,#cnt{color:#14532d;background:#c9f7e5;border-left:2px solid #1d2233}
+#themeBtn{border:2px solid #1d2233;border-radius:8px;box-shadow:2px 2px 0 #1d2233;color:#1d2233}
+#toast{background:#1d2233;border-radius:10px}
+/* тёмная тема: рамки мягче, чтобы редактор не мерцал */
+:root[data-theme="dark"] #mb,:root[data-theme="dark"] #tb,:root[data-theme="dark"] #ew,:root[data-theme="dark"] #out,:root[data-theme="dark"] #tp,:root[data-theme="dark"] #cw1,:root[data-theme="dark"] #task,:root[data-theme="dark"] .cw,:root[data-theme="dark"] .tab,:root[data-theme="dark"] .dd,:root[data-theme="dark"] #tm,:root[data-theme="dark"] #ac,:root[data-theme="dark"] .win,:root[data-theme="dark"] #tb button,:root[data-theme="dark"] #tk-bar button,:root[data-theme="dark"] .rw button,:root[data-theme="dark"] #bar button{border-color:#4a5178}
+:root[data-theme="dark"] #ta,:root[data-theme="dark"] #hv{border-color:transparent}
+:root[data-theme="dark"] #tb button,:root[data-theme="dark"] #tk-bar button,:root[data-theme="dark"] #themeBtn,:root[data-theme="dark"] .rw button,:root[data-theme="dark"] #bar button{box-shadow:none}
+:root[data-theme="dark"] .win,:root[data-theme="dark"] .dd,:root[data-theme="dark"] #tm,:root[data-theme="dark"] #ac{box-shadow:0 8px 28px #000a}
+:root[data-theme="dark"] .tab.on{background:#ff9d3d;color:#1d2233}
+:root[data-theme="dark"] #tp .th,:root[data-theme="dark"] #cw1 .th,:root[data-theme="dark"] .wh{border-bottom-color:#4a5178}
+:root[data-theme="dark"] .hp h4{color:#ffb347;border-bottom-color:#ff9d3d}
+:root[data-theme="dark"] #tk-chk{background:#17351f!important;border-color:#4a5178!important}
