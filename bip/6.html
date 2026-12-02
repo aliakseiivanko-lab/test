@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff7e6">
+<script>
+(function(){var t;try{t=localStorage.getItem('bip-theme')}catch(e){}
+if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<title>Бип учит черепаху</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--bg:#fff7e6;--card:#ffffff;--text:#23283a;--muted:#6b7089;--accent:#ff7a1a;--accent-t:#ffffff;--line:#f0dfbf;--good:#1f9d55;--bad:#e03a3a;--code:#1d2233;--code-t:#e9ecff;--glow:#ffd99a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#151829;--card:#1f2340;--text:#eef0fa;--muted:#a4aacb;--line:#363c63;--good:#3ddc84;--bad:#ff6b6b;--code:#0e1120;--glow:#3a3320}
+.theme-anim,.theme-anim *{transition:background-color .35s ease,border-color .35s ease,color .35s ease!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;font-size:17px;line-height:1.5;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1,h2{font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;margin:0;line-height:1.15}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-t);font-weight:800;padding:13px 20px;width:100%;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.good{background:var(--good)}
+.ghost{background:transparent;color:var(--muted);padding:8px 10px;font-weight:700}
+.ghost:disabled{opacity:.35;cursor:not-allowed}
+.navbtn{width:42px;height:42px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-t);font-size:24px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.navbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.navbtn:disabled{opacity:.35;cursor:not-allowed}
+.home-btn{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 12px;border-radius:16px;white-space:nowrap;background:var(--card);border:2px solid var(--line);color:var(--text);font-weight:800;font-size:.95rem;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.08);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.home-btn svg{width:22px;height:22px;flex:none;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.home-btn .arr{margin-right:-2px;transition:transform .25s ease}
+.home-btn:hover,.home-btn:focus-visible{border-color:var(--accent);transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.08);outline:none}
+.home-btn:hover .arr,.home-btn:focus-visible .arr{transform:translateX(-5px)}
+.home-btn .house{transition:transform .25s ease}
+.home-btn:hover .house{transform:rotate(-8deg) scale(1.1)}
+.theme-btn{flex:none;width:46px;height:46px;border-radius:16px;cursor:pointer;display:grid;place-items:center;padding:0;background:var(--card);border:2px solid var(--line);color:var(--text);box-shadow:0 4px 0 rgba(0,0,0,.08);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.theme-btn:hover{border-color:var(--accent);transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.theme-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn .sun{display:none}
+:root[data-theme="dark"] .theme-btn .sun{display:block}
+:root[data-theme="dark"] .theme-btn .moon{display:none}
+@media (max-width:480px){.home-btn{padding:0 12px}.home-btn span{display:none}.scene .robot{width:64px;height:75px}}
+/* ---------- оверлей перехода ---------- */
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(255,247,230,.97);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+:root[data-theme="dark"] .ov{background:rgba(21,24,41,.97)}
+.ov.show{opacity:1;visibility:visible}
+.ov-box{text-align:center;transform:scale(.94);transition:transform .3s ease}
+.ov.show .ov-box{transform:scale(1)}
+.ov .robot{width:130px;height:152px;margin:0 auto;animation:ovJump .45s ease-in-out infinite alternate}
+@keyframes ovJump{to{transform:translateY(-16px) rotate(3deg)}}
+.ov-name{font-family:"Fredoka",system-ui,sans-serif;font-size:clamp(1.4rem,4vw,2rem);margin:16px 0 18px}
+.ov-bar{width:min(340px,72vw);height:10px;margin:0 auto 14px;border-radius:999px;background:var(--line);overflow:hidden}
+.ov-bar span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#ffb020);transition:width .05s linear}
+.ov-status{color:var(--muted);font-weight:700;font-size:.95rem}
+.hide{display:none!important}
+
+/* robot */
+.robot{width:120px;height:140px;flex:none;transform-origin:50% 100%}
+.robot svg{width:100%;height:100%;overflow:visible}
+.robot .face-s,.robot .face-a,.robot .brow{display:none}
+.robot .eye{fill:#5ee0ff;transition:fill .2s}
+.robot .ball{fill:#ffb020}
+.robot .armL,.robot .armR{transform-box:fill-box;transform-origin:50% 10%;transition:transform .3s}
+.robot.talk .face-n{animation:talk .22s infinite alternate}
+@keyframes talk{to{transform:scaleY(2.2)}}
+.face-n{transform-box:fill-box;transform-origin:center}
+.robot.happy{animation:jump .5s 3}
+.robot.happy .eye{fill:#7dff9a}
+.robot.happy .face-n,.robot.angry .face-n{display:none}
+.robot.happy .face-s{display:block}
+.robot.happy .armL{transform:rotate(150deg)}
+.robot.happy .armR{transform:rotate(-150deg)}
+@keyframes jump{50%{transform:translateY(-22px) rotate(4deg)}}
+.robot.angry{animation:shake .12s 8}
+.robot.angry .eye{fill:#ff4b4b}
+.robot.angry .ball{fill:#ff3030}
+.robot.angry .face-a,.robot.angry .brow{display:block}
+.robot.angry .armL{transform:rotate(-40deg)}
+.robot.angry .armR{transform:rotate(40deg)}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
+.robot.idle{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.robot,.robot *{animation:none!important}}
+
+.robot .steam{display:none;fill:#fff;opacity:.85}
+.robot.angry.a1{animation:shake .12s 2}
+.robot.angry.a1 .eye{fill:#ffb020}
+.robot.angry.a1 .face-a{display:none}
+.robot.angry.a1 .face-n{display:block}
+.robot.angry.a2{animation:shake .12s 8}
+.robot.angry.a3{animation:shake .1s 16}
+.robot.angry.a3 .steam,.robot.angry.a4 .steam{display:block;animation:puff .8s infinite}
+@keyframes puff{from{transform:translateY(6px);opacity:.9}to{transform:translateY(-24px);opacity:0}}
+.robot.angry.a4{animation:rage .09s infinite;filter:drop-shadow(0 0 14px #ff3030)}
+@keyframes rage{25%{transform:translateX(-8px) rotate(-3deg) scale(1.08)}75%{transform:translateX(8px) rotate(3deg) scale(1.08)}}
+.robot.angry.a4 .ball{animation:blink .3s infinite}
+@keyframes blink{50%{fill:#fff}}
+.robot.angry.a4 .armL{animation:flailL .2s infinite alternate}
+.robot.angry.a4 .armR{animation:flailR .2s infinite alternate}
+@keyframes flailL{from{transform:rotate(-100deg)}to{transform:rotate(-10deg)}}
+@keyframes flailR{from{transform:rotate(100deg)}to{transform:rotate(10deg)}}
+.bubble{white-space:pre-wrap}
+.meter{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-weight:700;margin:-22px 0 14px}
+.meter div{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb020,#ff3030);transition:width .4s}
+.notes{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.notes li{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.notes code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--glow);padding:1px 6px;border-radius:6px;font-weight:700}
+.res h2{text-align:center;font-size:26px;margin-bottom:6px}
+.big{font-size:18px;text-align:center}
+.big b{font-size:44px;font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;display:block;line-height:1.1}
+.gauge{position:relative;height:14px;border-radius:8px;margin:12px 6px 18px;background:linear-gradient(90deg,#1f9d55,#ffb020,#ff3030)}
+.gauge i{position:absolute;top:-5px;width:6px;height:24px;background:var(--text);border-radius:3px;transform:translateX(-50%);transition:left .8s}
+.gl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:-12px 6px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:700}
+.tbl{display:grid;gap:4px}
+.tbl div{display:flex;gap:10px;padding:6px 10px;border-radius:10px;border:2px solid transparent;font-size:15px}
+.tbl div.me{border-color:var(--accent);background:var(--glow);font-weight:800}
+.tbl span:first-child{min-width:52px}
+/* поле робота — как на чертеже: белые клетки, серая сетка, толстые чёрные стены, номера строк и столбцов */
+.fw{display:grid;grid-template-columns:22px max-content;grid-template-rows:20px auto;width:max-content;max-width:100%;margin-top:6px;overflow-x:auto;color:var(--text)}
+.fw .cols{grid-column:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:1px;padding:0 3px}
+.fw .rows{grid-row:2;display:grid;grid-template-rows:repeat(var(--h,4),34px);gap:1px;padding:3px 0}
+.fw .cols b,.fw .rows b{display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1}
+.field{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:1px;background:#aeb4bf;padding:0;border:3px solid #111;border-radius:0;width:max-content;box-sizing:content-box}
+.field i{width:34px;height:34px;background:#fff;display:grid;place-items:center;position:relative}
+.field i.goal::before{content:"";width:12px;height:12px;background:#0a8a0a}
+.field i.full{background:#fff}
+.field i.full::before{background:#0a8a0a;width:30px;height:30px}
+.field i.target::after{content:"";position:absolute;left:5px;top:6px;width:5px;height:5px;background:#111}
+.field i.bot.goal::before,.field i.bot.full::before{opacity:.55}
+.field i.bot::after{content:"";position:absolute;inset:1px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='none' stroke='%23374852' stroke-width='1.6' stroke-linecap='round'><path d='M16 5.5a6 6 0 0 1 8 0'/><path d='M13.5 2.5a10 10 0 0 1 13 0'/></g><circle cx='20' cy='24' r='15' fill='%23cfdde6' stroke='%23374852' stroke-width='2.4'/><path d='M7 22.5c4-1.6 7-1.6 10 0M23 22.5c3-1.6 6-1.6 10 0' fill='none' stroke='%23374852' stroke-width='1.6' stroke-linecap='round'/><circle cx='20' cy='20.5' r='3.2' fill='%235b7684' stroke='%23374852' stroke-width='1.6'/><circle cx='20' cy='20.5' r='1' fill='%23e8f1f5'/><rect x='16.5' y='27' width='7' height='7' rx='3.5' fill='%23dfe9ef' stroke='%23374852' stroke-width='1.6'/><circle cx='20' cy='30.5' r='1.5' fill='%235b7684'/></svg>") center/contain no-repeat}
+/* menu */
+.hero{display:flex;align-items:center;gap:8px;margin:8px 0 18px}
+.hero h1{font-size:30px}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.cats{display:grid;gap:12px;list-style:none;padding:0;margin:0}
+.cat{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);color:var(--text);padding:14px 16px;border:2px solid var(--line);border-radius:18px}
+.cat .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--glow);flex:none;font-family:"Fredoka",system-ui,sans-serif;font-weight:700}
+.cat b{display:block;font-size:18px}
+.cat small{color:var(--muted)}
+.cat.open{border-color:var(--accent);box-shadow:0 4px 0 var(--accent)}
+.cat.locked{opacity:.55;cursor:not-allowed}
+.cat .st{margin-left:auto;font-size:22px}
+
+/* lesson */
+.top{display:flex;align-items:center;gap:6px}
+.dots{display:flex;gap:5px;flex:1;justify-content:center}
+.dots i{height:8px;flex:1;max-width:28px;border-radius:5px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.dots i.now{background:var(--good)}
+.scene{display:flex;align-items:flex-end;gap:6px;margin:10px 0 14px}
+.scene .robot{width:88px;height:103px}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;flex:1;min-height:150px;margin-bottom:34px;overflow-wrap:anywhere}
+.bubble::before{content:"";position:absolute;left:-10px;bottom:18px;border:8px solid transparent;border-right:10px solid var(--line);border-left:0}
+.bubble.bad{border-color:var(--bad)}
+.bubble.ok{border-color:var(--good)}
+.bubble.bad::before{border-right-color:var(--bad)}
+.bubble.ok::before{border-right-color:var(--good)}
+.bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--glow);padding:1px 6px;border-radius:6px;font-weight:800;font-size:.9em;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:0;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:16px;white-space:pre-wrap;word-break:break-word}
+.code{background:var(--code);color:var(--code-t);border-radius:14px;padding:12px 14px}
+.out{background:#000;color:#8dffb0;border-radius:14px;padding:10px 14px;margin-top:8px;min-height:44px}
+.out.err{color:#ff9a9a}
+.lab{font-size:14px;color:var(--muted);font-weight:700;margin:12px 0 4px}
+.task{background:var(--glow);border-radius:14px;padding:12px 14px;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere;white-space:pre-line;line-height:1.45;font-size:16px}
+.task b{display:inline;font-weight:900}
+.task code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--card);padding:1px 6px;border-radius:6px;font-weight:800;font-size:.94em;white-space:nowrap}
+.bubble b{font-weight:900}
+.cat small.pr{display:block;margin-top:3px;font-weight:700}.bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.bar b{display:block;height:100%;background:#2ecc71;border-radius:3px}
+.keys{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.keys button{background:var(--card);color:var(--text);border:2px solid var(--line);padding:6px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+textarea{width:100%;min-height:110px;max-height:70vh;resize:vertical;overflow-y:auto;background:var(--code);color:var(--code-t);border:2px solid transparent;border-radius:14px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}
+textarea:focus{border-color:var(--accent);outline:0}
+.row{display:grid;gap:10px;margin-top:12px}
+.stars{font-size:44px;text-align:center;margin:8px 0}
+.send{background:var(--glow);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;margin:12px 0}
+.send .lab{margin-top:0;color:var(--text)}
+.sf{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:8px 0 10px}
+.sf input{width:100%;min-width:0;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-weight:700}
+.sf input:focus{border-color:var(--accent);outline:0}
+.smsg{margin-top:8px;font-weight:700;font-size:15px}
+.smsg.bad{color:var(--bad)}.smsg.ok{color:var(--good);font-size:17px;margin:0}
+.send pre{margin:8px 0;font-size:14px}
+@media(max-width:420px){.sf{grid-template-columns:1fr}}
+.tsv{display:block;width:100%;max-width:420px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--text)}
+.tsv .gl{stroke:var(--line);stroke-width:1;fill:none}.tsv .ax{stroke:var(--muted);stroke-width:1.5;fill:none}
+.tsv .tl{font:10px system-ui,sans-serif;fill:var(--muted);text-anchor:middle}.tsv .tl.r{text-anchor:end}
+.tpos{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<section id="menu">
+  <div class="hero">
+    <div class="robot idle" id="r0"></div>
+    <div><h1>Бип учит черепаху</h1><p>Моя подруга черепаха рисует по твоим командам. Научу рисовать линии, фигуры и разукрашивать их!</p></div>
+    <a class="home-btn" href="index.html" data-home title="К выбору курса">
+      <svg class="arr" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
+      <svg class="house" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h4.5v-5.5h4V20h4.5V10"/></svg>
+      <span>Выбор курса</span>
+    </a>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему" title="Светлая / тёмная тема">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+  <ul class="cats" id="cats"></ul>
+</section>
+
+<section id="lesson" class="hide">
+  <div class="top"><button class="ghost" id="back" aria-label="В меню">‹ Меню</button><button class="navbtn" id="prev" aria-label="Назад" title="Назад">‹</button><div class="dots" id="dots"></div><button class="navbtn" id="fwd" aria-label="Вперёд" title="Вперёд">›</button></div>
+  <div class="scene"><div class="robot idle" id="r1"></div><div class="bubble" id="bubble"></div></div>
+  <div class="meter"><span id="mlab">Бип спокоен</span><div><i id="mfill"></i></div></div>
+  <div id="panel"></div>
+</section>
+</main>
+
+<!-- оверлей перехода -->
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="ov-box">
+    <div class="robot" id="ovRobot"></div>
+    <div class="ov-name" id="ovName">—</div>
+    <div class="ov-bar"><span id="ovFill"></span></div>
+    <div class="ov-status" id="ovStatus">Бип подключается…</div>
+  </div>
+</div>
+
+<script>
+const ROBOT=`<svg viewBox="0 0 120 140" aria-hidden="true">
+<line x1="60" y1="8" x2="60" y2="26" stroke="#8a93b8" stroke-width="4"/><circle class="ball" cx="60" cy="8" r="7"/>
+<g class="armL"><rect x="6" y="84" width="14" height="38" rx="7" fill="#8a93b8"/></g>
+<g class="armR"><rect x="100" y="84" width="14" height="38" rx="7" fill="#8a93b8"/></g>
+<rect x="26" y="80" width="68" height="50" rx="12" fill="#c9d0ee"/><rect x="44" y="94" width="32" height="20" rx="6" fill="#ff7a1a"/>
+<rect x="18" y="24" width="84" height="60" rx="18" fill="#dfe4f7" stroke="#8a93b8" stroke-width="3"/>
+<rect x="28" y="36" width="64" height="36" rx="12" fill="#1d2233"/>
+<circle class="eye" cx="46" cy="52" r="8"/><circle class="eye" cx="74" cy="52" r="8"/>
+<path class="brow" d="M36 38 L54 46 M84 38 L66 46" stroke="#ff4b4b" stroke-width="4" stroke-linecap="round"/>
+<rect class="face-n" x="50" y="62" width="20" height="3" rx="1.5" fill="#5ee0ff"/>
+<path class="face-s" d="M48 62 Q60 74 72 62" stroke="#7dff9a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path class="face-a" d="M48 68 Q60 58 72 68" stroke="#ff4b4b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g class="steam"><circle cx="16" cy="30" r="7"/><circle cx="104" cy="30" r="7"/><circle cx="24" cy="14" r="5"/><circle cx="96" cy="14" r="5"/></g></svg>`;
+document.querySelectorAll('.robot').forEach(r=>r.innerHTML=ROBOT);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* лёгкая разметка: ~код~ и **жирный** */
+const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/~([^~]+)~/g,'<code>$1</code>');
+
+/* ---------- мини-Python: print, input, type, int, float, + - * / ---------- */
+class Fl{constructor(n){this.n=n}}
+const isF=x=>x instanceof Fl,num=x=>isF(x)?x.n:x;
+const truthy=x=>typeof x==='string'?x!=='':isF(x)?x.n!==0:!!x;
+const fmt=x=>typeof x==='string'?x:typeof x==='boolean'?(x?'True':'False'):isF(x)?(Number.isInteger(x.n)?x.n.toFixed(1):String(x.n)):String(x);
+function splitTop(s,ch){const r=[];let d=0,q=null,cur='';for(const c of s){if(q){cur+=c;if(c===q)q=null;continue}
+ if(c==='"'||c==="'"){q=c;cur+=c;continue}if(c==='(')d++;if(c===')')d--;
+ if(c===ch&&d===0){r.push(cur);cur='';continue}cur+=c}r.push(cur);return r}
+function call(f,a,b){
+ if(f==='round'||f==='abs'){if(typeof a==='string')throw Error('С текстом так считать нельзя.');
+  if(f==='abs')return isF(a)?new Fl(Math.abs(a.n)):Math.abs(a);
+  const x=num(a);if(b===undefined){let r=Math.round(x);if(Math.abs(x%1)===0.5&&r%2!==0)r--;return r}
+  const p=10**b;return new Fl(Math.round(x*p)/p)}
+ if(f==='type')return `<class '${typeof a==='string'?'str':typeof a==='boolean'?'bool':isF(a)?'float':'int'}'>`;
+ if(f==='int'){if(typeof a==='string'){if(/^\s*-?\d+\s*$/.test(a))return Number(a);throw Error(`Не получается превратить «${a}» в целое число. Для дробных нужен float.`)}return isF(a)?Math.trunc(a.n):a}
+ if(typeof a==='string'){if(/^\s*-?\d+(\.\d+)?\s*$/.test(a))return new Fl(Number(a));throw Error(`Не получается превратить «${a}» в число. Дробь пишется через точку.`)}
+ return new Fl(num(a))}
+function bin(o,a,b){
+ if(typeof a==='string'||typeof b==='string'){if(o==='+'&&typeof a==='string'&&typeof b==='string')return a+b;if(o==='*'&&typeof a==='string'&&typeof b==='number')return a.repeat(Math.max(0,b));if(o==='*'&&typeof b==='string'&&typeof a==='number')return b.repeat(Math.max(0,a));throw Error(o==='+'?'Нельзя складывать текст и число.':'С текстом так считать нельзя.')}
+ const f=isF(a)||isF(b),x=num(a),y=num(b);let r;
+ if((o==='/'||o==='//'||o==='%')&&y===0)throw Error('На ноль делить нельзя!');
+ if(o==='+')r=x+y;else if(o==='-')r=x-y;else if(o==='*')r=x*y;else if(o==='/')return new Fl(x/y);else if(o==='//')r=Math.floor(x/y);else if(o==='%')r=((x%y)+y)%y;else{r=x**y;if(!(f||y<0))return r;return new Fl(r)}
+ return f?new Fl(r):r}
+function expr(e,v,io){
+ const T=e.match(/"[^"]*"|'[^']*'|\d+\.\d+|\d+|[A-Za-zА-Яа-яЁё_][\wА-Яа-яЁё]*|\*\*|\/\/|==|!=|<=|>=|\S/g)||[];let i=0;
+ const nx=()=>T[i++],bad=()=>Error(`Не понимаю «${e.trim()}». Текст пишется в кавычках, числа — без них.`);
+ function atom(){const t=nx();let m;if(t===undefined)throw bad();
+  if(t==='('){const x=orx();if(nx()!==')')throw bad();return x}
+  if(t==='-'){const x=atom();if(typeof x==='string')throw Error('Минус не работает с текстом.');return isF(x)?new Fl(-x.n):-x}
+  if((m=t.match(/^"([^"]*)"$/))||(m=t.match(/^'([^']*)'$/)))return m[1];
+  if(t==='True')return true;if(t==='False')return false;
+  if(/^\d+$/.test(t))return Number(t);
+  if(/^\d+\.\d+$/.test(t))return new Fl(Number(t));
+  if(/^[A-Za-zА-Яа-яЁё_]/.test(t)){
+   if(T[i]==='('){i++;
+    if(t==='input'){const p=T[i]===')'?'':fmt(add());if(nx()!==')')throw bad();const val=io.inp[io.k++]??'';io.out+=p+val+'\n';return val}
+    if(['int','float','type','round','abs'].includes(t)){const a=orx();let b;if(T[i]===','){i++;b=num(add())}if(nx()!==')')throw bad();return call(t,a,b)}
+    if(['xcor','ycor','heading'].includes(t)){if(T[i]!==')')throw bad();i++;if(!io.rw)throw Error('Робот не подключён к этому заданию.');return robotAsk(io.rw,t)}
+    throw Error(`Я не знаю команды «${t}». Я знаю print, input, type, int, float, round, abs и команды черепахи.`)}
+   if(t in v)return v[t];throw Error(`Я не знаю слова «${t}». Если это текст — возьми его в кавычки.`)}
+  throw bad()}
+ function pw(){let a=atom();if(T[i]==='**'){i++;a=bin('**',a,pw())}return a}
+ function mul(){let a=pw();while(T[i]==='*'||T[i]==='/'||T[i]==='//'||T[i]==='%'){const o=nx();a=bin(o,a,pw())}return a}
+ function add(){let a=mul();while(T[i]==='+'||T[i]==='-'){const o=nx();a=bin(o,a,mul())}return a}
+ function rel(o,a,b){const sa=typeof a==='string',sb=typeof b==='string';
+  if(sa!==sb){if(o==='==')return false;if(o==='!=')return true;throw Error('Текст и число нельзя сравнивать на больше-меньше. Может, забыл int() или float()?')}
+  const x=sa?a:num(a),y=sb?b:num(b);return o==='=='?x===y:o==='!='?x!==y:o==='<'?x<y:o==='>'?x>y:o==='<='?x<=y:x>=y}
+ function cmp(){const a=add(),o=T[i];if(['==','!=','<','>','<=','>='].includes(o)){i++;return rel(o,a,add())}return a}
+ function nt(){if(T[i]==='not'){i++;return !truthy(nt())}return cmp()}
+ function an(){let a=nt();while(T[i]==='and'){i++;const b=nt();a=truthy(a)&&truthy(b)}return a}
+ function orx(){let a=an();while(T[i]==='or'){i++;const b=an();a=truthy(a)||truthy(b)}return a}
+ const r=orx();if(T[i]==='=')throw Error('Один знак = кладёт значение в коробочку. Для сравнения нужно два знака: ==');if(i<T.length)throw bad();return r}
+/* ---------- черепаха ---------- */
+const COLORS={red:'#e03a3a',green:'#1f9d55',blue:'#2f6fed',yellow:'#ffd23f',orange:'#ff7a1a',purple:'#8e44ad',pink:'#ff7eb6',brown:'#8b5a2b',black:'currentColor',gray:'#8a8f9c',cyan:'#14c5d9'};
+let MAP=null,lastWorld=null;
+const newTurtle=()=>({x:0,y:0,a:0,dn:true,pc:'black',fc:'black',pw:3,segs:[],fills:[],cur:null,dots:[]});
+const ALIAS={fd:'forward',bk:'backward',back:'backward',lt:'left',rt:'right',pu:'penup',pd:'pendown',width:'pensize',seth:'setheading',setpos:'goto'};
+function robotCmd(w,name,a){name=ALIAS[name]||name;
+ const n=i=>{const x=a[i];if(x===undefined||typeof x==='string'||typeof x==='boolean')throw Error(`${name}: в скобках нужно число — например, ${name}(${name==='left'||name==='right'?90:100}).`);return num(x)};
+ const col=i=>{const c=String(a[i]===undefined?'':a[i]).toLowerCase();if(!COLORS[c])throw Error(`Я не знаю цвет «${c}». Пиши по-английски, в кавычках: ${Object.keys(COLORS).join(', ')}.`);return c};
+ const go=(x,y)=>{if(Math.abs(x)>3000||Math.abs(y)>3000)throw Error('Черепаха убежала далеко за холст!');
+  if(w.dn)w.segs.push([w.x,w.y,x,y,w.pc,w.pw]);if(w.cur)w.cur.push([x,y]);w.x=x;w.y=y};
+ const fw=d=>go(w.x+d*Math.cos(w.a*Math.PI/180),w.y+d*Math.sin(w.a*Math.PI/180));
+ if(name==='forward')fw(n(0));else if(name==='backward')fw(-n(0));
+ else if(name==='left')w.a+=n(0);else if(name==='right')w.a-=n(0);
+ else if(name==='goto'){if(a.length!==2)throw Error('goto: нужно два числа — x и y, например goto(50, 100).');go(n(0),n(1))}
+ else if(name==='setx')go(n(0),w.y);else if(name==='sety')go(w.x,n(0));
+ else if(name==='home'){go(0,0);w.a=0}
+ else if(name==='setheading')w.a=n(0);
+ else if(name==='penup')w.dn=false;else if(name==='pendown')w.dn=true;
+ else if(name==='pensize')w.pw=Math.max(1,Math.min(20,n(0)));
+ else if(name==='color'){w.pc=col(0);w.fc=col(a.length>1?1:0)}
+ else if(name==='pencolor')w.pc=col(0);else if(name==='fillcolor')w.fc=col(0);
+ else if(name==='begin_fill')w.cur=[[w.x,w.y]];
+ else if(name==='end_fill'){if(w.cur&&w.cur.length>2)w.fills.push({pts:w.cur,c:w.fc});w.cur=null}
+ else if(name==='dot')w.dots.push([w.x,w.y,a.length?n(0):8,w.pc]);
+ else if(name==='circle'){const r=n(0),t=(r<0?-1:1)*6;w.a+=t/2;for(let i=0;i<60;i++){fw(2*Math.abs(r)*Math.sin(Math.PI/60));w.a+=t}w.a-=t/2}}
+function robotAsk(w,n){const v=n==='xcor'?w.x:n==='ycor'?w.y:((w.a%360)+360)%360,r=Math.round(v*100)/100;return Number.isInteger(r)?r:new Fl(r)}
+/* проверка рисунка: сравниваем «где проведены линии» с допуском */
+const cov=w=>{const S=new Set();w.segs.forEach(([a,b,c,d])=>{const n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/3));for(let i=0;i<=n;i++)S.add(Math.round((a+(c-a)*i/n)/6)+','+Math.round((b+(d-b)*i/n)/6))});return S};
+const near=(k,S)=>{const[x,y]=k.split(',').map(Number);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(S.has((x+i)+','+(y+j)))return true;return false};
+const sameDraw=(w,t)=>{const A=cov(w),B=cov(t);return[...B].every(k=>near(k,A))&&[...A].every(k=>near(k,B))};
+const inPoly=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+const colAt=(w,x,y)=>{let r=null;w.fills.forEach(f=>{if(inPoly(f.pts,x,y))r=f.c});return r};
+const TC={};
+function tw(code){if(!TC[code]){const k=lastWorld;run(code,[]);TC[code]=lastWorld;lastWorld=k}return TC[code]}
+const TG=s=>s.tgt?tw(s.tgt):null;
+function tHTML(w,tg){w=w||newTurtle();const C=c=>COLORS[c]||c;
+ let g='';for(let i=-200;i<=200;i+=50){g+=`<path d="M${i} -200V200M-200 ${i}H200" class="${i?'gl':'ax'}"/>`;if(i)g+=`<text x="${i}" y="13" class="tl">${i}</text><text x="-5" y="${i+3}" class="tl r">${-i}</text>`}
+ const seg=(s,a)=>`<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" ${a}/>`,poly=(f,a)=>`<polygon points="${f.pts.join(' ')}" fill="${C(f.c)}" ${a}/>`;
+ let t='';if(tg)t=tg.fills.map(f=>poly(f,'opacity=".3"')).join('')+tg.segs.map(s=>seg(s,'stroke="#ff7a1a" stroke-width="4" stroke-dasharray="9 6" stroke-linecap="butt"')).join('')+tg.dots.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]/2+3}" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-dasharray="4 3"/>`).join('');
+ const d=w.fills.map(f=>poly(f,'')).join('')+w.segs.map(s=>seg(s,`stroke="${C(s[4])}" stroke-width="${s[5]}" stroke-linecap="round"`)).join('')+w.dots.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]/2}" fill="${C(p[3])}"/>`).join('');
+ const me=`<g transform="translate(${w.x} ${w.y}) rotate(${w.a})"><ellipse rx="11" ry="9" fill="#1f9d55" stroke="#0e6b38" stroke-width="2"/><circle cx="13" r="5" fill="#35c46e" stroke="#0e6b38" stroke-width="1.5"/></g>`;
+ return `<svg class="tsv" viewBox="-215 -215 430 430" role="img" aria-label="Холст черепахи">${g}<g transform="scale(1,-1)">${t}${d}${me}</g></svg><div class="tpos">🐢 x = ${Math.round(w.x*10)/10}, y = ${Math.round(w.y*10)/10}, угол ${Math.round((((w.a%360)+360)%360)*10)/10}°</div>`}
+function run(code,inputs){
+ code=code.replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'");
+ const rw=newTurtle();
+ const v={},io={out:'',k:0,inp:inputs,rw};lastWorld=rw;
+ const L=code.split('\n').map((raw,n)=>({n:n+1,ind:raw.match(/^ */)[0].length,t:raw.trim()})).filter(x=>x.t&&x.t[0]!=='#');let p=0;
+ function stmt(l){const n=l.n,t=l.t;let m;const at=x=>Error(`Строка ${n}: ${x}`);
+  try{
+   if((m=t.match(/^(forward|fd|backward|back|bk|left|lt|right|rt|goto|setpos|setx|sety|penup|pu|pendown|pd|pensize|width|color|pencolor|fillcolor|begin_fill|end_fill|circle|setheading|seth|home|dot)\s*\((.*)\)$/))){
+    if(!io.rw)throw Error('Робот не подключён к этому заданию.');
+    robotCmd(io.rw,m[1],splitTop(m[2],',').filter(q=>q.trim()).map(q=>expr(q,v,io)));
+   }else if((m=t.match(/^print\((.*)\)$/))){
+    let sep=' ',end='\n';const args=[];
+    if(m[1].trim()!==''){for(const a of splitTop(m[1],',')){let kw=a.match(/^\s*(sep|end)\s*=(.*)$/);
+      if(kw){const val=fmt(expr(kw[2],v,io)).replace(/\\n/g,'\n');kw[1]==='sep'?sep=val:end=val}
+      else args.push(fmt(expr(a,v,io)))}}
+    io.out+=args.join(sep)+end;
+   }else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*(\*\*|\/\/|[-+*\/%])=\s*(.+)$/))){if(!(m[1] in v))throw Error(`Я не знаю слова «${m[1]}». Сначала положи в неё значение.`);v[m[1]]=bin(m[2],v[m[1]],expr(m[3],v,io))}
+   else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*=\s*(.+)$/))){v[m[1]]=expr(m[2],v,io)}
+   else if(/^Print\(/i.test(t)&&!/^print\(/.test(t))throw Error('Пиши print маленькими буквами — Python различает большие и маленькие.');
+   else throw Error(`Не понимаю «${t}». Проверь скобки и кавычки.`);
+  }catch(e){throw e.message.startsWith('Строка')?e:at(e.message)}}
+ function skip(bi){while(p<L.length&&L[p].ind>=bi)p++}
+ function chain(ind){let taken=false,first=true;
+  while(p<L.length&&L[p].ind===ind){const l=L[p],k=l.t.match(/^(if|elif|else)\b/);
+   if(!k||(first?k[1]!=='if':k[1]==='if'))break;
+   const m=l.t.match(/^(if|elif|else)\b\s*(.*?)\s*:$/);
+   if(!m)throw Error(`Строка ${l.n}: в конце строки с ${k[1]} нужно двоеточие :`);
+   if(m[1]!=='else'&&!m[2])throw Error(`Строка ${l.n}: после ${m[1]} нужно условие.`);
+   let c=true;if(m[1]!=='else'&&!taken){try{c=truthy(expr(m[2],v,io))}catch(e){throw Error(`Строка ${l.n}: ${e.message}`)}}
+   p++;if(!(p<L.length&&L[p].ind>ind))throw Error(`Строка ${l.n}: после двоеточия нужна строка с отступом — 4 пробела слева.`);
+   const bi=L[p].ind;if(!taken&&c){taken=true;block(bi)}else skip(bi);first=false}}
+ let ticks=0;
+ function loop(ind){const l=L[p],w=l.t.match(/^while\b\s*(.*?)\s*:$/),f=l.t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+range\((.*)\)\s*:$/);
+  const E=x=>Error(`Строка ${l.n}: ${x}`);
+  if(!w&&!f)throw E(/^while/.test(l.t)?'в конце строки с while нужно двоеточие :':'цикл пиши так: for i in range(5):');
+  if(w&&!w[1])throw E('после while нужно условие.');
+  const s0=p+1;if(!(s0<L.length&&L[s0].ind>ind))throw E('после двоеточия нужна строка с отступом — 4 пробела слева.');
+  const bi=L[s0].ind;let e=s0;while(e<L.length&&L[e].ind>=bi)e++;
+  const body=()=>{if(++ticks>5000)throw E('цикл никак не заканчивается! Проверь, меняется ли что-то внутри цикла.');p=s0;
+   try{block(bi)}catch(x){if(x&&x.sig==='break')return 1;if(!(x&&x.sig==='continue'))throw x}return 0};
+  const cond=()=>{try{return truthy(expr(w[1],v,io))}catch(x){throw E(x.message)}};
+  if(w){while(cond()){if(body())break}}
+  else{let a;try{a=splitTop(f[2],',').map(q=>{const r=num(expr(q,v,io));if(!Number.isInteger(r))throw Error('в range нужны целые числа.');return r})}catch(x){throw E(x.message)}
+   let st=0,en=a[0],sp=1;if(a.length>1){st=a[0];en=a[1]}if(a.length>2)sp=a[2];if(a.length>3||!sp)throw E('в range нужно от одного до трёх чисел, а шаг — не ноль.');
+   for(let k=st;sp>0?k<en:k>en;k+=sp){v[f[1]]=k;if(body())break}}
+  p=e}
+ function block(ind){while(p<L.length&&L[p].ind>=ind){const l=L[p];
+   if(l.ind>ind)throw Error(`Строка ${l.n}: лишний отступ — здесь пробелы слева не нужны.`);
+   if(/^if\b/.test(l.t)){chain(ind);continue}
+   if(/^(while|for)\b/.test(l.t)){loop(ind);continue}
+   if(l.t==='break'||l.t==='continue'){p++;throw {sig:l.t}}
+   if(/^(elif|else)\b/.test(l.t))throw Error(`Строка ${l.n}: ${l.t.split(/\W/)[0]} без if выше. Сначала нужен if.`);
+   p++;stmt(l)}}
+ try{block(L.length?L[0].ind:0)}catch(x){if(x&&x.sig)throw Error(`Строка ${(L.find(z=>z.t===x.sig)||{n:1}).n}: ${x.sig} работает только внутри цикла.`);throw x}return io.out}
+
+/* ---------- урок ---------- */
+/* мягкое сравнение ответов: регистр, лишние пробелы, знаки препинания и ё/е не важны */
+const Q=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/(\d)\.(\d)/g,'$1\u0001$2').replace(/[.,;:!?"'`«»“”„‘’()\[\]{}<>…—–_]/g,' ').replace(/\u0001/g,'.').replace(/[ \t\r\f\v\u00a0]+/g,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
+let typoHint='';
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function noteTypo(a,b){
+  const A=Q(a).split('\n'),B=Q(b).split('\n');if(A.length!==B.length)return;
+  const rawA=String(a).trim().split('\n'),rawB=String(b).trim().split('\n');
+  for(let i=0;i<A.length;i++)if(A[i]!==B[i]){
+    const x=A[i],y=B[i],n=Math.max(x.length,y.length);
+    if(n>=3&&lev(x,y)<=Math.max(1,Math.round(n*.2)))typoHint=`Похоже, опечатка: ты написал «${rawA[i]||''}», а нужно «${rawB[i]||''}». Регистр букв не важен.`;
+    return}
+}
+const eq=(a,b)=>{const x=Q(a),y=Q(b);if(x===''||y==='')return String(a).trim()===String(b).trim();if(x===y)return true;if(!typoHint)noteTypo(a,b);return false};
+const NAME_OK=(a,b)=>a.includes('Аня')&&!a.includes('Макс')&&b.includes('Макс')&&!b.includes('Аня');
+const PL=(n,s,a)=>`for i in range(${n}):\n    forward(${s})\n    left(${a})`;
+const FIL=(c,b)=>`color("${c}")\nbegin_fill()\n${b}\nend_fill()`;
+const TL=(c,y)=>`color("${c}")\npenup()\ngoto(0, ${y})\npendown()\nbegin_fill()\ncircle(30)\nend_fill()`;
+const FOR=[/\bfor\b/,'Нужен цикл for.'];
+const TK=(task,say,sol,ph,hint,o={})=>({task,say,cv:1,tgt:sol,sol,ph,hint,check:(c,r)=>{
+ if(o.rq&&!o.rq[0].test(c))return o.rq[1];r([]);const w=lastWorld,t=tw(sol);
+ if(!sameDraw(w,t))return'Рисунок не совпал с образцом. Сравни его с пунктиром: длины линий и повороты.';
+ for(const p of o.pts||[])if(colAt(w,p[0],p[1])!==colAt(t,p[0],p[1]))return'Цвет не тот. Проверь color(...), begin_fill() и end_fill().';return null}});
+const L1=[
+{say:`**Привет! Я Бип, а это — черепаха** 🐢\nОна ходит по холсту и рисует за собой линию.\n\n**Холст**\nЦентр — точка (0, 0). Одна клетка — 50 шагов. Черепаха стоит в центре и смотрит вправо.\n\n**Команды**\n~forward(100)~ — вперёд на 100 шагов.\n~backward(50)~ — назад на 50 шагов.\n~left(90)~ — повернуть налево на 90°.\n~right(90)~ — повернуть направо на 90°.\n\n**Важно**\nКоманды идут по порядку, сверху вниз. Линия рисуется, когда черепаха идёт, а поворот линии не оставляет.`,cv:1},
+{say:`**Первая программа**\nЧерепаха идёт вперёд, поворачивает направо и идёт снова.\n\n**Запомни**\nПосле ~right(90)~ она смотрит вниз, поэтому следующая линия пойдёт вниз.`,code:`forward(100)\nright(90)\nforward(50)`,cv:1,notes:[['forward(100)','линия вправо длиной 100'],['right(90)','поворот на месте, без линии'],['forward(50)','линия вниз длиной 50']]},
+TK(`**Нарисуй линию**\n\n1. Черепаха смотрит вправо.\n2. Пройди вперёд на 150 шагов.\n3. Запусти и сравни с пунктиром.`,`Пунктир — образец. Твоя линия должна лечь точно на него.`,`forward(150)`,`forward(...)`,`Одна команда: forward(150).`),
+TK(`**Уголок вверх**\n\n1. Пройди вперёд на 100.\n2. Поверни налево на 90°.\n3. Пройди вперёд ещё на 100.`,`Налево — против часовой стрелки: черепаха будет смотреть вверх.`,`forward(100)\nleft(90)\nforward(100)`,`forward(100)\n...`,`forward(100), left(90), forward(100).`),
+{say:`**Любой угол**\nПоворачивать можно не только на 90°. 45° — половина прямого угла, 180° — разворот.\n\n**Смотрим пример**\nЧерепаха поворачивается на 45° и идёт по диагонали, потом поворачивает направо на 135°.`,code:`left(45)\nforward(100)\nright(135)\nforward(100)`,cv:1,notes:[['left(45)','смотрит вправо-вверх'],['right(135)','теперь смотрит вниз'],['угол в градусах','чем больше число, тем круче поворот']]},
+TK(`**Ступеньки**\n\n1. Вперёд 50, налево 90, вперёд 50, направо 90.\n2. Повтори это ещё раз.\n3. В конце — ещё вперёд 50.`,`Пара «вперёд — налево — вперёд — направо» поднимает черепаху на ступеньку.`,`forward(50)\nleft(90)\nforward(50)\nright(90)\nforward(50)\nleft(90)\nforward(50)\nright(90)\nforward(50)`,`forward(50)\nleft(90)\n...`,`Девять строк: три раза forward(50) по горизонтали и две ступеньки вверх.`),
+TK(`**Буква Т**\n\n1. Поверни налево на 90° и пройди вверх на 100.\n2. Поверни направо на 90° и пройди вперёд на 50.\n3. Вернись назад командой backward(100) — получится перекладина.`,`Ножка, а потом перекладина в обе стороны от верхушки.`,`left(90)\nforward(100)\nright(90)\nforward(50)\nbackward(100)`,`left(90)\n...\nbackward(...)`,`Ножка: left(90), forward(100). Перекладина: right(90), forward(50), backward(100).`),
+TK(`**Квадрат**\n\n1. Сторона — 100 шагов.\n2. Четыре раза: вперёд 100 и поворот налево на 90°.\n3. Пока пиши всё по порядку, без хитростей.`,`Скоро научу рисовать квадрат в три строки. А пока — по порядку!`,`forward(100)\nleft(90)\nforward(100)\nleft(90)\nforward(100)\nleft(90)\nforward(100)\nleft(90)`,`forward(100)\nleft(90)\n...`,`Восемь строк: вперёд и поворот, вперёд и поворот…`),
+{end:1}];
+const L2=[
+{say:`**Координаты**\nТочка на холсте — два числа (x, y). x — вправо (минус — влево), y — вверх (минус — вниз). Центр — (0, 0).\n\n**Команды**\n~goto(100, 50)~ — переехать в точку x = 100, y = 50.\n~penup()~ — поднять перо: черепаха идёт, но не рисует.\n~pendown()~ — опустить перо: снова рисует.\n\n**Важно**\nС опущенным пером ~goto~ проводит прямую линию.`,cv:1},
+{say:`**Прыжок без следа**\nСначала поднимаем перо и прыгаем в точку. Потом опускаем перо и проводим линию в другую точку.`,code:`penup()\ngoto(-100, -50)\npendown()\ngoto(100, 50)`,cv:1,notes:[['penup()','перо поднято, следа не будет'],['goto(-100, -50)','прыжок влево-вниз'],['pendown()','перо опущено'],['goto(100, 50)','линия в точку справа-вверху']]},
+TK(`**Горизонтальная линия**\n\n1. Подними перо и перейди в точку (-100, 0).\n2. Опусти перо.\n3. Проведи линию в точку (100, 0).`,`Линия проходит через центр. Перед прыжком не забудь поднять перо!`,`penup()\ngoto(-100, 0)\npendown()\ngoto(100, 0)`,`penup()\ngoto(...)\n...`,`penup(), goto(-100, 0), pendown(), goto(100, 0).`),
+TK(`**Треугольник по точкам**\n\n1. Начни в центре (0, 0), перо опущено.\n2. Проведи линии в точки (100, 0), потом (0, 100), потом назад в (0, 0).`,`Три точки — три линии. Последняя возвращает в начало.`,`goto(100, 0)\ngoto(0, 100)\ngoto(0, 0)`,`goto(100, 0)\n...`,`Три команды goto: (100, 0), (0, 100), (0, 0).`),
+TK(`**Прямоугольник по точкам**\n\n1. Подними перо и перейди в (-100, -50), опусти перо.\n2. Проведи линии в точки (100, -50), (100, 50), (-100, 50).\n3. Вернись в (-100, -50).`,`Четыре угла — четыре точки. Следи за знаками минус!`,`penup()\ngoto(-100, -50)\npendown()\ngoto(100, -50)\ngoto(100, 50)\ngoto(-100, 50)\ngoto(-100, -50)`,`penup()\ngoto(-100, -50)\n...`,`Сначала прыжок с поднятым пером, потом четыре goto по кругу.`),
+{task:`**Где черепаха?**\n\n1. Подними перо и перейди в точку (60, -40).\n2. Выведи её координаты: print(xcor(), ycor()).`,say:`~xcor()~ и ~ycor()~ говорят, где черепаха сейчас. Выведи их через ~print~.`,cv:1,tgt:`penup()\ngoto(60, -40)\ndot(10)`,ph:`penup()\ngoto(...)\nprint(...)`,hint:`penup(), goto(60, -40), print(xcor(), ycor()).`,sol:`penup()\ngoto(60, -40)\nprint(xcor(), ycor())`,check:(c,r)=>{if(!/xcor/.test(c)||!/ycor/.test(c))return'Выведи координаты: print(xcor(), ycor()).';return Q(r([]))==='60 -40'?null:'Черепаха должна оказаться в точке (60, -40).'}},
+{end:1}];
+const L3=[
+{say:`**Фигуры и цикл**\nУ квадрата 4 одинаковые стороны и 4 одинаковых поворота. Писать их по восемь строк неудобно — для этого есть цикл.\n\n**Цикл for**\n~for i in range(4):~ — повторить 4 раза. Команды внутри цикла пишутся с отступом: 4 пробела слева.\n\n**Смотрим пример**\nКвадрат в три строки.`,code:PL(4,100,90),cv:1,notes:[['for i in range(4):','повторить тело 4 раза'],['forward(100)','сторона'],['left(90)','поворот в углу'],['отступ','тело цикла сдвинуто на 4 пробела']]},
+TK(`**Квадрат циклом**\n\n1. Сторона — 80 шагов.\n2. Используй цикл for на 4 повтора.`,`Образец — пунктиром. Три строки вместо восьми!`,PL(4,80,90),`for i in range(...):\n    ...\n    ...`,`for i in range(4): внутри forward(80) и left(90).`,{rq:FOR}),
+{say:`**Треугольник**\nЗапомни правило: угол поворота в вершине — это 360 разделить на число сторон.\nКвадрат: 360 ÷ 4 = 90°. Треугольник: 360 ÷ 3 = 120°.\n\n**Смотрим пример**\nТреугольник со стороной 100.`,code:PL(3,100,120),cv:1,notes:[['range(3)','три стороны'],['left(120)','360 ÷ 3 = 120']]},
+TK(`**Треугольник**\n\n1. Три стороны по 120 шагов.\n2. Поворот в вершине — 360 ÷ 3.\n3. Используй цикл for.`,`Все стороны равны — треугольник получится правильным.`,PL(3,120,120),`for i in range(...):\n    ...\n    ...`,`range(3), внутри forward(120) и left(120).`,{rq:FOR}),
+TK(`**Шестиугольник**\n\n1. Шесть сторон по 60 шагов.\n2. Поворот в вершине: 360 ÷ 6.\n3. Используй цикл for.`,`Посчитай угол сам по правилу: 360 разделить на число сторон.`,PL(6,60,60),`for i in range(...):\n    ...\n    ...`,`range(6), внутри forward(60) и left(60).`,{rq:FOR}),
+{say:`**Круг**\nКруг рисовать проще всего: ~circle(60)~ — круг радиусом 60.\nЧерепаха идёт по кругу против часовой стрелки, поэтому центр будет над точкой старта.\n\n**Смотрим пример**`,code:`circle(60)`,cv:1,notes:[['circle(60)','радиус 60 шагов'],['центр','в точке (0, 60), над стартом']]},
+TK(`**Круг**\n\n1. Нарисуй круг радиусом 70.\n2. Одной командой.`,`Образец — пунктиром.`,`circle(70)`,`circle(...)`,`circle(70).`),
+TK(`**Пятиугольник с переменной**\n\n1. Запиши n = 5 — число сторон.\n2. Цикл повторяется n раз, сторона 70.\n3. Поворот — left(360 / n).`,`Поменяй n — получится другая фигура. Угол посчитается сам!`,`n = 5\nfor i in range(n):\n    forward(70)\n    left(360 / n)`,`n = 5\nfor i in range(n):\n    ...\n    ...`,`n = 5, цикл range(n), внутри forward(70) и left(360 / n).`,{rq:FOR}),
+{end:1}];
+const L4=[
+{say:`**Цвета и заливка**\n~color("red")~ — выбрать цвет. В кавычках — английское название: red, green, blue, yellow, orange, purple, pink, brown, black, gray, cyan.\n\n**Заливка**\n~begin_fill()~ — «начинаю закрашивать». Дальше рисуем фигуру. ~end_fill()~ — «закончил»: внутри появляется цвет.\n\n**Смотрим пример**\nСиний квадрат.`,code:FIL('blue',PL(4,100,90)),cv:1,notes:[['color("blue")','цвет — синий'],['begin_fill()','начало заливки'],['цикл for','рисуем квадрат как обычно'],['end_fill()','залить фигуру']]},
+TK(`**Красный квадрат**\n\n1. Выбери красный цвет.\n2. Начни заливку.\n3. Нарисуй квадрат со стороной 80.\n4. Закончи заливку.`,`Образец — пунктиром, закрашенный.`,FIL('red',PL(4,80,90)),`color(...)\nbegin_fill()\n...\nend_fill()`,`color("red"), begin_fill(), цикл на квадрат 80, end_fill().`,{pts:[[40,40]]}),
+TK(`**Жёлтый треугольник**\n\n1. Цвет — yellow.\n2. Треугольник со стороной 120.\n3. Не забудь begin_fill() и end_fill().`,`Угол поворота — 360 ÷ 3.`,FIL('yellow',PL(3,120,120)),`color(...)\n...`,`color("yellow"), begin_fill(), цикл range(3), end_fill().`,{pts:[[60,35]]}),
+{say:`**Два цвета и толщина**\n~color("purple", "pink")~ — первый цвет у линии, второй у заливки.\n~pensize(5)~ — толщина линии.\n\n**Смотрим пример**\nРозовый круг с фиолетовой обводкой.`,code:`pensize(5)\ncolor("purple", "pink")\nbegin_fill()\ncircle(60)\nend_fill()`,cv:1,notes:[['pensize(5)','линия потолще'],['color("purple", "pink")','обводка и заливка разные'],['circle(60)','фигура внутри заливки']]},
+TK(`**Домик**\n\n1. Оранжевый квадрат со стороной 100 — стены.\n2. Поднимись: left(90), forward(100), right(90).\n3. Красный треугольник со стороной 100 — крыша.`,`Крыша встанет прямо на стены.`,FIL('orange',PL(4,100,90))+`\nleft(90)\nforward(100)\nright(90)\n`+FIL('red',PL(3,100,120)),`color(...)\n...`,`Оранжевый квадрат, потом left(90), forward(100), right(90), потом красный треугольник.`,{pts:[[50,50],[50,120]]}),
+TK(`**Светофор**\n\n1. Три круга радиусом 30 друг над другом: красный, жёлтый, зелёный.\n2. Нижние точки кругов: (0, 80), (0, 10), (0, -60).\n3. Перед прыжком поднимай перо, потом опускай.`,`Финал! Для каждого круга одно и то же: color, penup, goto, pendown, begin_fill, circle(30), end_fill.`,TL('red',80)+'\n'+TL('yellow',10)+'\n'+TL('green',-60),`color("red")\npenup()\n...`,`Для каждого круга — одна связка: color, penup, goto, pendown, begin_fill, circle(30), end_fill.`,{pts:[[0,110],[0,40],[0,-30]]}),
+{end:1}];
+let STEPS=L1,LV=1;
+const OK=['Ура! Всё верно!','Отлично! Ты настоящий программист!','Бип-бип! Сработало!','Супер! Мои шестерёнки радуются!','Ого, как красиво! Так держать!','Ты меня удивил! Всё правильно!','Вот это код! Мои лампочки мигают от радости!','Точно в цель! Бип-бип-ура!'];
+const CALM=['Фух… Получилось! Пар вышел, я снова добрый.','Вот теперь правильно! Я уже не злюсь. Почти.','Ура! Я остыл. Ты молодец, что не сдался!','Наконец-то! Антенна перестала искрить. Спасибо!','Вот это упорство! Я снова спокоен и даже доволен.'];
+const BAD=[['Хм… Не совсем так. Давай ещё раз!','Ой, тут что-то не так. Проверь и попробуй снова!','Почти, но не то. Загляни в пример ещё разок!','Бип? Я такого не понимаю. Попробуй по-другому!'],
+['Бззз! Опять не то! Читай внимательнее!','Эй! Так не работает! Я начинаю хмуриться!','Снова мимо! Мои брови уже ползут вниз!','Не-а! Проверь каждую букву и каждый знак!'],
+['Я СЕРЬЁЗНО сержусь! Из ушей идёт пар! Повтори!','Пш-ш-ш! Я закипаю! Посмотри на пример ещё раз!','Бззт! Я уже горячий! Соберись и перечитай задание!','Фыр-р-р! Пар из ушей! Давай аккуратнее!'],
+['БЗЗЗТ! Я В ЯРОСТИ! Мои шестерёнки скрипят! Но я верю в тебя — читай внимательно и пробуй ещё!','ААА! Красные глаза, искры из антенны! Выдохни, прочитай подсказку и повтори!','ВЖЖЖ! Я СЕЙЧАС ВЗОРВУСЬ! Но ты справишься — вдохни и посмотри подсказку!','БАМ-БАМ-БАМ! Я кипящий чайник! Спокойно, прочитай ещё раз и не сдавайся!']];
+const LAB=['Бип спокоен','Бип хмурится','Бип сердится','Бип кипит от злости','Бип в ярости!'];
+const bags=new Map(),prev=new Map();
+function pick(a){let b=bags.get(a)||[];if(!b.length){b=[...a].sort(()=>Math.random()-.5);if(b.length>1&&b[b.length-1]===prev.get(a))b.unshift(b.pop())}const x=b.pop();prev.set(a,x);bags.set(a,b);return x}
+function meter(f){$('#mfill').style.width=Math.min(f,5)*20+'%';$('#mlab').textContent=LAB[Math.min(f,4)]}
+let step=0,fails=0,total=0,log=[],typer=null,passed=[],lastTry='';
+const SAVED={};
+const SENT={};
+const DR={};
+function saveState(){SAVED[LV]={step,total,log:[...log],passed:[...passed]}}
+/* черновик живёт 5 минут после последнего изменения кода */
+const STORE_KEY='bip-turtle-draft',KEEP_MS=5*60*1000;
+let lastKeep=0;
+function readDraft(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){return null}}
+function persist(){try{const p=readDraft();lastKeep=(p&&(p.keep||p.ts))||lastKeep||Date.now();localStorage.setItem(STORE_KEY,JSON.stringify({keep:lastKeep,lesson:location.hash==='#lesson',LV,step,total,log,passed,SAVED,DR}))}catch(e){}}
+function touch(){lastKeep=Date.now();persist()}
+function restoreDraft(){const s=readDraft();if(!s)return;if(Date.now()-(s.keep||s.ts||0)>KEEP_MS){try{localStorage.removeItem(STORE_KEY)}catch(e){}return}lastKeep=s.keep||s.ts;Object.assign(SAVED,s.SAVED||{});Object.assign(DR,s.DR||{});if(s.lesson&&s.LV)start(s.LV)}
+const D={},P={};try{Object.keys(localStorage).filter(k=>/^tr\d/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+
+const CATS=[['Вперёд и повороты','Линии и углы','🐢',1],['Перемещение по координатам','Точки на холсте','📍',2],['Геометрические фигуры','Квадрат, треугольник, круг','🔷',3],['Разукраски','Цвет и заливка','🎨',4]];
+function drawCats(){$('#cats').innerHTML=CATS.map((c,i)=>`<li><button class="cat ${c[3]?'open':'locked'}" data-i="${i}" data-lv="${c[3]}" ${c[3]?'':'aria-disabled="true"'}>
+ <span class="ic">${c[2]}</span><span><b>${i+1}. ${c[0]}</b><small>${c[3]?c[1]:'Скоро откроется'}</small>${c[3]&&P[c[3]]?`<small class="pr">${P[c[3]].t}</small><i class="bar"><b style="width:${P[c[3]].pct}%"></b></i>`:''}</span>
+ <span class="st">${c[3]?(P[c[3]]&&P[c[3]].pct===100?'⭐':'▶'):'🔒'}</span></button></li>`).join('')}
+drawCats();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cat.open');if(b)start(+b.dataset.lv)});
+function record(){const n=STEPS.length-1,pct=Math.min(100,Math.round(step/n*100));if(!pct)return;
+ const done=STEPS.slice(0,Math.min(step,n)).map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null),clean=done.filter(x=>!x).length,err=done.reduce((a,b)=>a+b,0);
+ let q='ещё без заданий';if(done.length){const a=err/done.length;q=err===0?'🏆 Идеально':a<=.5?'🌟 Отлично':a<=1.5?'👍 Хорошо':a<=3?'🙂 Неплохо':'💪 Нужна тренировка';q+=`<br>С первого раза: ${clean} из ${done.length}`}
+ const old=P[LV];if(!old||pct>=old.pct)P[LV]={pct,t:`${pct}% · ${q}`}}
+function toMenu(){clearInterval(typer);record();saveState();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
+$('#back').onclick=()=>{
+ if(location.hash==="#lesson"){try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){try{location.hash=''}catch(e2){}}}
+ toMenu();};
+addEventListener("hashchange",()=>{
+ if(location.hash==="#lesson"){$('#menu').classList.add('hide');$('#lesson').classList.remove('hide')}
+ else if(!$('#lesson').classList.contains('hide'))toMenu()});
+function nav(){const p=$('#prev'),f=$('#fwd');p.disabled=step<=0;f.disabled=!(passed[step]&&step<STEPS.length-2)}
+$('#prev').onclick=()=>{if(step>0){step--;show()}};
+$('#fwd').onclick=()=>{if(passed[step]&&step<STEPS.length-2){step++;show()}};
+restoreDraft();
+
+const GR=[[0,5,'0','Идеальный программист','Ни разу не разозлил меня! Мои шестерёнки поют!'],[2,4,'1–2','Отличный программист','Я почти не сердился. Очень чисто!'],[5,3,'3–5','Хороший программист','Иногда я хмурился, но ты быстро всё исправлял.'],[10,2,'6–10','Упорный ученик','Было жарковато, но ты не сдался — это главное!'],[17,1,'11–17','Начинающий программист','Я пару раз закипал. Зато теперь ты знаешь, где ошибаешься. Пройди ещё раз!'],[1e9,1,'18+','Терпеливый ученик','Я был в ярости, но ты дошёл до конца. Пройди ещё раз — станет легче!']];
+/* ---------- отправка результата учителю ---------- */
+/* Адрес приёмника результатов (Cloudflare Worker), см. RESULTS_SETUP.md. Если пусто или нет сети — ученику покажется код для отправки учителю. */
+const RESULTS_URL='https://bip-result.punkivanko.workers.dev/';
+const CODE_PAGE='tr';
+function h53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+const cleanName=s=>String(s).replace(/[^\p{L}\s'’-]/gu,'').replace(/\s+/g,' ').trim().slice(0,40);
+const cleanCls=s=>String(s).replace(/[^\p{L}\d\s]/gu,'').replace(/\s+/g,'').toUpperCase().slice(0,8);
+function makeCode(arr){const bytes=new TextEncoder().encode(JSON.stringify(arr));let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));
+  const b=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return 'BIP1.'+b+'.'+h53('bip1|'+b).toString(16).padStart(14,'0')}
+function showCode(box,head,surname,cls,g){
+  const tasks=STEPS.map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null);
+  const code=makeCode([CODE_PAGE,surname,cls,LV,g[1],total,tasks,Math.floor(Date.now()/60000).toString(36)]);
+  const text=`${surname}, ${cls} — «Бип учит черепаху», урок ${LV} «${CATS[LV-1][0]}»: ${'⭐'.repeat(g[1])}, ошибок: ${total}\n${code}`;
+  box.innerHTML='<div class="lab"></div><pre class="code" id="sOut"></pre><div class="row"><button class="btn" id="sCopy" type="button">📋 Скопировать</button>'+(navigator.share?'<button class="btn good" id="sShare" type="button">Поделиться…</button>':'')+'</div><div class="smsg" id="sMsg2" role="status" aria-live="polite"></div>';
+  box.querySelector('.lab').textContent=head;$('#sOut').textContent=text;
+  const pick=()=>{const r=document.createRange();r.selectNodeContents($('#sOut'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)};
+  $('#sCopy').onclick=async()=>{const m=$('#sMsg2');
+    try{await navigator.clipboard.writeText(text);m.className='smsg ok';m.textContent='✅ Скопировано. Отправь учителю.'}
+    catch(e){pick();m.className='smsg';m.textContent='Текст выделен — нажми «Копировать» в меню телефона или Ctrl+C.'}};
+  if($('#sShare'))$('#sShare').onclick=()=>{navigator.share({text}).catch(()=>{})};
+}
+function initSend(g){
+  const box=$('#send');
+  const submit=async()=>{
+    const btn=$('#sBtn'),msg=$('#sMsg'),surname=cleanName($('#sSur').value),cls=cleanCls($('#sCls').value);
+    if(!surname||!cls){msg.className='smsg bad';msg.textContent='Впиши фамилию и класс.';return}
+    const tasks=STEPS.map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null);
+    const data={surname,cls,page:'turtle',level:LV,levelName:CATS[LV-1][0],stars:g[1],grade:g[3],errors:total,tasks};
+    btn.disabled=true;msg.className='smsg';msg.textContent='Отправляю…';
+    try{
+      if(!RESULTS_URL)throw new Error('no-url');
+      const r=await fetch(RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+      const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');
+      SENT[LV]={surname,cls};
+      box.innerHTML=`<div class="smsg ok">✅ Результат отправлен: ${esc(surname)}, ${esc(cls)}. Молодец!</div>`;
+    }catch(e){showCode(box,'Не получилось отправить автоматически. Скопируй это и отправь учителю:',surname,cls,g)}
+  };
+  $('#sBtn').onclick=submit;
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!$('#sBtn').disabled)submit()});
+}
+
+function finish(){const gi=GR.findIndex(x=>total<=x[0]),g=GR[gi];
+ let best=null;try{const b=localStorage.getItem('tr'+LV+'best');best=b===null?null:+b;if(best===null||total<best){best=total;localStorage.setItem('tr'+LV+'best',String(best))}localStorage.setItem('tr'+LV,'1')}catch(e){}
+ D[LV]=true;mood(total<=5?'happy':'idle');meter(0);say(g[4],'ok');
+ const chips=STEPS.map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null).map((n,i)=>`<span>${i+1}: ${n?(n<3?'😠':'🤬'):'😊'} ${n}</span>`).join('');
+ const sendBlock=SENT[LV]
+ ?`<div class="send" id="send"><div class="lab">📨 Отправь результат учителю</div><div class="smsg ok">✅ Результат уже отправлен: ${esc(SENT[LV].surname)}, ${esc(SENT[LV].cls)}. Повторно отправлять не нужно.</div></div>`
+ :`<div class="send" id="send"><div class="lab">📨 Отправь результат учителю</div>
+ <div class="sf"><input id="sSur" type="text" placeholder="Фамилия" maxlength="40" autocomplete="off" aria-label="Фамилия"><input id="sCls" type="text" placeholder="Класс, напр. 7А" maxlength="8" autocomplete="off" aria-label="Класс"></div>
+ <button class="btn good" id="sBtn" type="button">Отправить результат</button><div class="smsg" id="sMsg" role="status" aria-live="polite"></div></div>`;
+ $('#panel').innerHTML=`<div class="res"><div class="stars">${'⭐'.repeat(g[1])}${'☆'.repeat(5-g[1])}</div><h2>${g[3]}</h2>
+ ${sendBlock}
+ <div class="lab">Счётчик злости Бипа</div>
+ <div class="big">Ошибок за уровень<b>${total}</b></div>
+ <div class="gauge"><i style="left:${Math.min(total,20)*5}%"></i></div>
+ <div class="gl"><span>Спокоен</span><span>В ярости</span></div>
+ <div class="lab">Ошибок в каждом задании</div><div class="chips">${chips}</div>
+ <div class="lab">Твой рекорд: ${best===null?total:best} ${best===total?'— это он!':''}</div>
+ <div class="lab">Как ставятся звёзды</div>
+ <div class="tbl">${GR.map((x,i)=>`<div class="${i===gi?'me':''}"><span>${x[2]}</span><span>${'⭐'.repeat(x[1])}</span><span>${x[3]}</span></div>`).join('')}</div>
+ <div class="row"><button class="btn" id="again">Пройти заново и разозлить Бипа меньше</button><button class="btn good" id="home">В меню</button></div></div>`;
+ if(!SENT[LV])initSend(g);$('#again').onclick=()=>{delete SAVED[LV];delete SENT[LV];Object.keys(DR).forEach(k=>{if(k.startsWith(LV+':'))delete DR[k]});start(LV)};$('#home').onclick=()=>$('#back').click()}
+function mood(m,l){const r=$('#r1');r.className='robot';void r.offsetWidth;r.className='robot '+m+(l?' a'+l:'')}
+function say(t,kind){clearInterval(typer);const b=$('#bubble');b.className='bubble '+(kind||'');b.innerHTML='';const r=$('#r1');
+ if(!r.classList.contains('happy')&&!r.classList.contains('angry'))r.classList.add('talk');
+ const segs=[];let li=0,m;const re=/~([^~]+)~|\*\*(.+?)\*\*/g;
+ while((m=re.exec(t))){if(m.index>li)segs.push([0,t.slice(li,m.index)]);segs.push([m[1]!==undefined?1:2,m[1]!==undefined?m[1]:m[2]]);li=m.index+m[0].length}
+ if(li<t.length)segs.push([0,t.slice(li)]);
+ let si=0,ci=0,node=null;
+ typer=setInterval(()=>{
+  if(si>=segs.length){clearInterval(typer);r.classList.remove('talk');return}
+  const sg=segs[si];
+  if(ci===0){node=sg[0]===1?document.createElement('code'):sg[0]===2?document.createElement('b'):document.createTextNode('');b.appendChild(node)}
+  ci=Math.min(sg[1].length,ci+3);node.textContent=sg[1].slice(0,ci);
+  if(ci>=sg[1].length){si++;ci=0}
+ },16)}
+function start(lv){LV=Math.min(Math.max(1,lv||LV),4);STEPS=[0,L1,L2,L3,L4][LV];const sv=SAVED[LV];step=sv?sv.step:0;total=sv?sv.total:0;log=sv?[...sv.log]:[];passed=sv?[...sv.passed]:STEPS.map(()=>false);if(location.hash!=="#lesson")location.hash="lesson";$('#menu').classList.add('hide');$('#lesson').classList.remove('hide');show()}
+const KEYS=[['forward(',1],['backward(',1],['left(',1],['right(',1],['penup()',2],['pendown()',2],['goto(',2],['for i in range(',3],['circle(',3],['TAB',3],['color("',4],['begin_fill()',4],['end_fill()',4],['pensize(',4]];
+const keyList=()=>KEYS.filter(k=>k[1]<=LV).map(k=>k[0]);
+/* у команд робота нет текстового вывода — тогда в окне подсказка, а результат виден на поле */
+const outText=(o,s)=>o&&o.trim()?esc(o):(s&&s.cv?'Черепаха нарисовала — смотри на холст.':'&nbsp;');
+function show(){const s=STEPS[step];MAP=s.cv||null;lastWorld=null;saveState();persist();fails=0;lastTry='';typoHint='';mood('idle');meter(0);
+ $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
+ nav();
+ const p=$('#panel');
+ if(s.end){finish();return}
+ if(!s.task){passed[step]=true;nav();say(s.say);let h='';
+  if(s.code){let o='';try{o=run(s.code,s.inp||[])}catch(e){}
+   h=`<div class="lab">Пример кода</div><div class="code"><pre>${esc(s.code)}</pre></div>`;
+   /* если пример ничего не печатает, окно вывода не нужно — результат виден на поле */
+   if(o.trim())h+=`<div class="lab">Что получится</div><div class="out"><pre>${esc(o)}</pre></div>`}
+  if(s.notes)h+='<div class="lab">Разбираем по частям</div><ul class="notes">'+s.notes.map(n=>`<li><code>${esc(n[0])}</code> — ${esc(n[1])}</li>`).join('')+'</ul>';
+  if(s.cv)h+='<div class="lab">Холст</div>'+tHTML(lastWorld);
+  p.innerHTML=h+'<div class="row"><button class="btn" id="next">Понятно, дальше</button></div>';$('#next').onclick=()=>{step++;show()};return}
+ say(s.say);
+ /* последнее задание категории решаем руками — без кнопок-подсказок */
+ const lastTask=STEPS.reduce((a,x,i)=>x.task?i:a,-1);
+ p.innerHTML=`<div class="task">📝 ${rich(s.task)}</div>
+ ${s.cv?'<div class="lab">Холст</div><div id="field"></div>':''}
+ ${step===lastTask?'':'<div class="keys">'+keyList().map(k=>`<button type="button" data-k="${esc(k)}">${esc(k==='TAB'?'⇥ отступ':k)}</button>`).join('')+'</div>'}
+ <textarea id="ed" rows="3" placeholder="${esc(step===lastTask?'':s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+ <div class="lab">Что получилось</div><div class="out" id="con"><pre> </pre></div>
+ <div class="row"><button class="btn" id="go">Запустить ▶</button></div>`;
+ const ed=$('#ed');
+ const dk=LV+':'+step;
+ if(DR[dk])ed.value=DR[dk];
+ ed.oninput=()=>{DR[dk]=ed.value;touch();grow()};
+ const grow=()=>{ed.style.height='auto';const b=ed.offsetHeight-ed.clientHeight;ed.style.height=Math.max(110,ed.scrollHeight+b)+'px'};
+ grow();
+ if(s.cv)$('#field').innerHTML=tHTML(newTurtle(),TG(s));
+ if(passed[step]&&DR[dk]){ed.readOnly=true;const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');try{const o=run(ed.value,s.inp||[]);$('#con').innerHTML=`<pre>${outText(o,s)}</pre>`}catch(e){}if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s))}
+ const keysBox=p.querySelector('.keys');
+ function indent(a,b,outdent){
+  if(a===b)ed.setRangeText('    ',a,b,'end');
+  else{const s=ed.value.lastIndexOf('\n',a-1)+1,t=ed.value.slice(s,b);
+   ed.setRangeText(t.split('\n').map(l=>outdent?l.replace(/^ {1,4}/,''):'    '+l).join('\n'),s,b,'preserve')}
+  grow();DR[dk]=ed.value;touch()}
+ if(keysBox){
+  /* кнопки не должны забирать фокус у редактора — иначе сбрасывается позиция курсора */
+  keysBox.addEventListener('mousedown',e=>{if(e.target.dataset&&e.target.dataset.k)e.preventDefault()});
+  keysBox.onclick=e=>{
+   const k=e.target.dataset.k;if(!k)return;
+   ed.focus();
+   if(k==='TAB'){indent(ed.selectionStart,ed.selectionEnd,false);return}
+   const a=ed.selectionStart,b=ed.selectionEnd;
+   /* команды движения и fill_cell() вставляются с переводом строки: курсор — на новой строке */
+   const line=/^(penup|pendown|begin_fill|end_fill)\(\)$/.test(k);
+   ed.setRangeText(line?k+'\n':k,a,b,'end');
+   DR[dk]=ed.value;grow()};
+ }
+ /* обычный Tab в редакторе: 4 пробела, Shift+Tab — убрать отступ */
+ ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();indent(ed.selectionStart,ed.selectionEnd,e.shiftKey)}});
+ $('#go').onclick=()=>{if($('#go').dataset.ok){step++;show();return}
+  const code=ed.value,con=$('#con');
+  if(!code.trim()){say('Тут пусто! Напиши команду — иначе мне нечего проверять.','bad');return}
+  if(code===lastTry){say('Такой код ты уже запускал, и я уже сказал, в чём ошибка. Поменяй что-нибудь и попробуй снова!','bad');return}
+  lastTry=code;
+  try{const o=run(code,s.inp||[]);con.className='out';con.innerHTML=`<pre>${outText(o,s)}</pre>`;typoHint='';if(s.cv)$('#field').innerHTML=tHTML(lastWorld,TG(s));
+   const bad=s.check(code,i=>run(code,i));
+   if(bad){let exp='';try{if(s.sol)exp=run(s.sol,s.inp||[])}catch(e){}
+    const soft=exp!==''&&!eq(o,exp);
+    if(soft){const cut=x=>{const t=String(x).trim();return t?'«'+t.slice(0,160)+(t.length>160?'…':'')+'»':'(пусто)'};
+     fail(`Код сработал, но текст вывода не тот.\nТы вывел: ${cut(o)}\n${bad}`,s,true);return}
+    fail(bad,s);return}
+   passed[step]=true;nav();mood('happy');meter(0);say(fails>=3?pick(CALM):pick(OK),'ok');
+   const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');ed.readOnly=true;
+  }catch(e){con.className='out err';con.innerHTML=`<pre>${esc(e.message)}</pre>`;if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s));fail(e.message,s)}};
+}
+function fail(msg,s,soft){fails++;total++;log[step]=fails;const L=Math.min(fails,4);
+ if(soft){mood('idle');meter(0);let t='Почти получилось! '+msg;if(fails>=2)t+='\nПодсказка: '+s.hint;if(fails>=6)t+='\nВот ответ, перепиши его сам:\n'+s.sol;say(t,'bad');return}
+ mood('angry',L);meter(fails);
+ let t=pick(BAD[L-1])+' '+msg;
+ if(typoHint){mood('idle');meter(0);t='Почти получилось! '+typoHint+' '+msg}
+ if(fails>=2)t+='\nПодсказка: '+s.hint;
+ if(fails>=6)t+='\nВот ответ, перепиши его сам:\n'+s.sol;
+ say(t,'bad');
+ if(L<3)setTimeout(()=>{if($('#r1').classList.contains('angry'))mood('idle')},1600)}
+
+/* ---------- «На главную» с анимацией Бипа ---------- */
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+$('#ovRobot').innerHTML=ROBOT;
+const ov=$('#ov'),ovName=$('#ovName'),ovFill=$('#ovFill'),ovStatus=$('#ovStatus');
+let launching=false;
+document.querySelectorAll("[data-home]").forEach(a=>{
+ a.addEventListener("click",e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
+  e.preventDefault();
+  if(launching)return;launching=true;
+  ov.classList.add("show");ov.setAttribute("aria-hidden","false");
+  ovName.textContent="Возвращаемся к выбору курса";
+  const stages=["Бип собирает вещи…","Заводит моторчик…","Едем домой!"];
+  let i=0;
+  (function next(){
+   if(i<stages.length){ovStatus.textContent=stages[i];ovFill.style.width=((i+1)/stages.length)*100+"%";i++;setTimeout(next,reduceMotion?60:Math.round(200/stages.length))}
+   else setTimeout(()=>{location.href=a.getAttribute("href")},reduceMotion?30:50);
+  })();
+ });
+});
+
+/* ---------- возврат кнопками браузера «Назад»/«Вперёд» (страница берётся из кэша) ---------- */
+addEventListener("pageshow",()=>{
+ launching=false;
+ ov.classList.remove("show");ov.setAttribute("aria-hidden","true");
+ ovFill.style.width="0";ovStatus.textContent="Бип подключается…";
+});
+
+/* ---------- светлая / тёмная тема ---------- */
+(function(){
+ const root=document.documentElement,btn=$('#themeBtn');
+ function apply(t){root.setAttribute("data-theme",t);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#151829":"#fff7e6"}
+ apply(root.getAttribute("data-theme")||"light");
+ btn.addEventListener("click",()=>{
+  const t=root.getAttribute("data-theme")==="dark"?"light":"dark";
+  root.classList.add("theme-anim");apply(t);
+  try{localStorage.setItem("bip-theme",t)}catch(e){}
+  setTimeout(()=>root.classList.remove("theme-anim"),450);
+ });
+ addEventListener("storage",e=>{if(e.key==="bip-theme"&&(e.newValue==="dark"||e.newValue==="light"))apply(e.newValue)});
+})();
+</script>
+</body>
+</html>
