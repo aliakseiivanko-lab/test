@@ -919,6 +919,7 @@ function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';typ
  const dk=LV+':'+step;
  if(DR[dk])ed.value=DR[dk];
  ed.oninput=()=>{DR[dk]=ed.value;touch();grow()};
+ ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=ed.selectionStart;ed.setRangeText('    ',a,ed.selectionEnd,'end');DR[dk]=ed.value;touch();grow()}});
  const grow=()=>{ed.style.height='auto';const b=ed.offsetHeight-ed.clientHeight;ed.style.height=Math.max(110,ed.scrollHeight+b)+'px'};
  grow();
  if(passed[step]&&DR[dk]){ed.readOnly=true;const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');try{$('#con').innerHTML=`<pre>${esc(run(ed.value,s.inp||[]))||' '}</pre>`}catch(e){}}

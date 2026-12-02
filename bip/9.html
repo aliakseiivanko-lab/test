@@ -522,6 +522,7 @@ function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';moo
  const dk=LV+':'+step;
  if(DR[dk])ed.value=DR[dk];
  ed.oninput=()=>{DR[dk]=ed.value;touch()};
+ ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=ed.selectionStart;ed.setRangeText('    ',a,ed.selectionEnd,'end');DR[dk]=ed.value;touch()}});
  p.querySelector('.keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const a=ed.selectionStart;
   ed.setRangeText(k,a,ed.selectionEnd,'end');if(k.length>1&&/[)"]$/.test(k))ed.setSelectionRange(a+k.length-1,a+k.length-1);ed.focus()};
  $('#go').onclick=()=>{if($('#go').dataset.ok){step++;show();return}
