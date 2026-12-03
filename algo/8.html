@@ -139,83 +139,84 @@ canvas{display:block}
 :root[data-theme="dark"] #themeBtn .sun{display:block}
 :root[data-theme="dark"] #themeBtn .moon{display:none}
 </style><style id="bip-theme-css">
-/* Алгоритмическая лаборатория (страницы с редактором): тетрадь + наклейки. Цвет модуля = цвет карточки на главной. */
+/* Алгоритмическая лаборатория (страницы с редактором): один оттенок — индиго. */
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap");
-:root{--mod:#ffd166;--bd:#1d2233;--paper:#fff;--bg:#f3f6ff;--grid:#d9e2fa;--chip:#fff;--sh:#1d2233;--hd:#ffe3c2}
-html[data-mod="6"]{--mod:#5eead4}html[data-mod="7"]{--mod:#9db8ff}html[data-mod="8"]{--mod:#ffd166}
-html[data-mod="9"]{--mod:#ff9fc0}html[data-mod="10"]{--mod:#c4b5fd}html[data-mod="11"]{--mod:#ffb347}
-:root[data-theme="dark"]{--bd:#6b73a8;--paper:#1f2340;--bg:#141728;--grid:#1d2240;--chip:#e9edfb;--sh:#07080f;--hd:color-mix(in srgb,var(--mod) 30%,#1f2340)}
-body{background:var(--bg);color:var(--text,#1d2233);font-family:"Nunito",system-ui,"Segoe UI",Arial,sans-serif}
-:root[data-theme="dark"] body{color:#eef0fa}
-:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
+:root{
+  --ink:#1b2136;--muted:#5b6383;
+  --acc:#5566d4;--acc-ink:#2b3480;
+  --mod:#c3cdf3;--bd:#1b2136;--paper:#f7f8fd;--bg:#e6e9f6;--grid:#d8ddf0;--chip:#fdfdff;--sh:#1b2136;
+  --hd:#e3e8fa;--tint:#dfe4fa;--soft:#eef1fc;
+}
+:root[data-theme="dark"]{
+  --ink:#e9ecfb;--muted:#9aa2c4;
+  --acc:#8b98ea;--acc-ink:#b9c2f5;
+  --mod:#4b558f;--bd:#6e77a8;--paper:#1d2240;--bg:#141829;--grid:#20263f;--chip:#dfe4f7;--sh:#07080f;
+  --hd:color-mix(in srgb,var(--mod) 45%,#1d2240);--tint:#252c4a;--soft:#20263f;
+}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,"Segoe UI",Arial,sans-serif}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* верхняя панель */
 #mb{background:var(--paper);border-bottom:2.5px solid var(--bd);align-items:stretch}
 .m{padding:8px 14px;font-weight:700}
 .m:hover,.m.open,.it:hover,.it.open,.ai:hover,.ai.on{background:var(--hd)}
-:root[data-theme="dark"] .m:hover,:root[data-theme="dark"] .m.open,:root[data-theme="dark"] .it:hover,:root[data-theme="dark"] .it.open,:root[data-theme="dark"] .ai:hover,:root[data-theme="dark"] .ai.on{background:var(--hd)}
 .dd,#tm,#ac{border:2px solid var(--bd);border-radius:12px;box-shadow:4px 4px 0 var(--sh)}#tm,#ac{overflow:hidden}.dd>.it:first-child,.dd>.ai:first-child{border-radius:10px 10px 0 0}.dd>.it:last-child,.dd>.ai:last-child{border-radius:0 0 10px 10px}.dd>.it:only-child,.dd>.ai:only-child{border-radius:10px}
-#mb .home{background:var(--mod);color:#1d2233;font-weight:800;border-right:2.5px solid var(--bd)}
-:root[data-theme="dark"] #mb .home{background:var(--mod);color:#1d2233}
-#mb .home:hover,#mb .home:focus-visible{filter:brightness(1.06)}
+#mb .home{background:var(--acc);color:#fff;font-weight:800;border-right:2.5px solid var(--bd)}
+#mb .home:hover,#mb .home:focus-visible{filter:brightness(1.08)}
+:root[data-theme="dark"] #mb .home{background:var(--acc);color:#141829}
+:root[data-theme="dark"] #mb .home:hover,:root[data-theme="dark"] #mb .home:focus-visible{filter:brightness(1.1)}
 #prog,#cnt{font-weight:800;border-left:2.5px solid var(--bd);color:#14532d;background:#c9f7e5}
 :root[data-theme="dark"] #prog,:root[data-theme="dark"] #cnt{color:#4ade80;background:#17351f;border-left-color:var(--bd)}
-#themeBtn{background:var(--chip);border:2px solid var(--bd);border-radius:10px;box-shadow:2px 2px 0 var(--sh);color:#1d2233}
-:root[data-theme="dark"] #themeBtn{background:var(--chip);color:#1d2233;border-color:var(--bd)}
+#themeBtn{background:var(--chip);border:2px solid var(--bd);border-radius:10px;box-shadow:2px 2px 0 var(--sh);color:#1b2136}
 #themeBtn:hover{filter:brightness(.96)}
 
-/* панель инструментов: иконки на светлых плашках в обеих темах */
+/* панель инструментов: кнопки всегда на белых плашках */
 #tb{background:var(--paper);border-bottom:2px solid var(--bd);padding:8px 14px;gap:8px}
-:root[data-theme="dark"] #tb{background:var(--paper);border-bottom-color:var(--bd)}
-#tb button,#tb .btn,#tk-bar button,.rw button,#bar button{background:var(--chip);color:#1d2233;border:2px solid var(--bd);border-radius:10px;box-shadow:2px 2px 0 var(--sh);transition:transform .1s,box-shadow .1s}
-:root[data-theme="dark"] #tb button,:root[data-theme="dark"] #tk-bar button,:root[data-theme="dark"] .rw button,:root[data-theme="dark"] #bar button{background:var(--chip);color:#1d2233;border-color:var(--bd)}
-#tb button:hover,#tk-bar button:hover,.rw button:hover,#bar button:hover,:root[data-theme="dark"] #tb button:hover,:root[data-theme="dark"] #tk-bar button:hover{background:var(--mod)}
+#tb button,#tb .btn,#tk-bar button,.rw button,#bar button{background:var(--chip);color:#1b2136;border:2px solid var(--bd);border-radius:10px;box-shadow:2px 2px 0 var(--sh);transition:transform .1s,box-shadow .1s}
+#tb button,#tb .btn{background:#fff;color:#1b2136;border-color:var(--bd)}
+:root[data-theme="dark"] #tb button{background:#fff;color:#1b2136;border-color:var(--bd)}
+#tb button:hover,#tk-bar button:hover,.rw button:hover,#bar button:hover{background:var(--mod)}
 #tb button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--sh)}
 #tb button:has(img){width:40px;height:40px}
 #tb img{width:26px;height:26px}
 #sel{font-weight:700}
-#tk-chk{background:#bdf0d0!important;border-color:var(--bd)!important}
+#tk-chk{background:var(--mod)!important;border-color:var(--bd)!important}
 
 /* рабочая область: клетка + панели-наклейки */
+#out,#tp,#cw1,#ac,#tm,.dd,.win,#cv{background:var(--paper)}
 #main{gap:16px;padding:16px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
-.tab{background:var(--chip);color:#1d2233;border:2px solid var(--bd);border-bottom:0;border-radius:10px 10px 0 0;font-weight:700;padding:5px 14px}
-.tab.on{background:var(--mod);color:#1d2233;font-weight:800}
-:root[data-theme="dark"] .tab{background:#2a3060;color:#cdd3f2;border-color:var(--bd)}
-:root[data-theme="dark"] .tab.on{background:var(--mod);color:#1d2233}
+.tab{background:var(--chip);color:var(--ink);border:2px solid var(--bd);border-bottom:0;border-radius:10px 10px 0 0;font-weight:700;padding:5px 14px}
+.tab.on{background:var(--mod);color:var(--ink);font-weight:800}
+:root[data-theme="dark"] .tab{background:#252c4a;color:#c7cdec;border-color:var(--bd)}
+:root[data-theme="dark"] .tab.on{background:var(--mod);color:#e9ecfb}
 #ew{background:var(--paper);border:2px solid var(--bd);border-radius:0 12px 12px 12px;box-shadow:4px 4px 0 var(--sh);overflow:hidden}
-#ta,#hv,:root[data-theme="dark"] #ta,:root[data-theme="dark"] #hv{border-color:transparent}
-:root[data-theme="dark"] #ew{border-color:var(--bd)}
+#ta,#hv{border-color:transparent}
 #out,#tp,#cw1,.cw,#task{border:2px solid var(--bd);border-radius:12px;box-shadow:4px 4px 0 var(--sh)}
 #tp,#cw1{overflow:hidden}
-:root[data-theme="dark"] #out,:root[data-theme="dark"] #tp,:root[data-theme="dark"] #cw1,:root[data-theme="dark"] .cw,:root[data-theme="dark"] #task,:root[data-theme="dark"] #cons{border-color:var(--bd)}
-#tp .th,#cw1 .th,.wh,.rh{background:var(--mod);color:#1d2233;border-bottom:2px solid var(--bd);font-weight:800}
-#tp .th small,#cw1 .th small{color:#2b3350;font-weight:600}
-:root[data-theme="dark"] #tp .th,:root[data-theme="dark"] #cw1 .th,:root[data-theme="dark"] .wh,:root[data-theme="dark"] .rh{background:var(--hd);color:#eef0fa;border-bottom-color:var(--bd)}
-:root[data-theme="dark"] #tp .th small,:root[data-theme="dark"] #cw1 .th small{color:#b6bde0}
-#task{background:#fff3d6}
+#tp .th,#cw1 .th,.wh,.rh{background:var(--mod);color:var(--ink);border-bottom:2px solid var(--bd);font-weight:800}
+#tp .th small,#cw1 .th small{color:var(--ink);opacity:.75;font-weight:600}
+#task{background:var(--soft)}
 .win{border:2.5px solid var(--bd);border-radius:14px;box-shadow:6px 6px 0 var(--sh)}
-:root[data-theme="dark"] .win,:root[data-theme="dark"] .dd,:root[data-theme="dark"] #tm,:root[data-theme="dark"] #ac{border-color:var(--bd);box-shadow:4px 4px 0 var(--sh)}
-.hp h4{color:#1d2233;border-bottom:3px solid var(--mod)}
-:root[data-theme="dark"] .hp h4{color:var(--mod);border-bottom-color:var(--bd)}
+.hp h4{color:var(--ink);border-bottom:3px solid var(--acc)}
+:root[data-theme="dark"] .hp h4{color:var(--acc-ink);border-bottom-color:var(--acc)}
 #L>div:not([id]){font-weight:800;padding:10px 2px 4px}
 #bar,#stat{font-weight:700}
-#bar input[type=range]{accent-color:#ff7a1a}
-#toast{background:#1d2233;border:2px solid var(--bd);border-radius:12px}
-:root[data-theme="dark"] #mb .home:hover,:root[data-theme="dark"] #mb .home:focus-visible{background:var(--mod);filter:brightness(1.08)}
+#bar input[type=range]{accent-color:var(--acc)}
+#toast{background:var(--ink);border:2px solid var(--bd);border-radius:12px}
 
 /* HTML-редактор (11 класс): свои переменные цветов */
-html[data-mod="11"]{--panel:#fff;--sep:#1d2233;--bar:var(--mod);--tab:#e3e9fb;--tb:#fff;--hov:#ffe3c2;--link:#1d2233;--fg:#1d2233;--mut:#4b5275}
-:root[data-theme="dark"][data-mod="11"]{--bar:var(--hd);--tab:#2a3060;--tb:#1f2340;--sep:#6b73a8;--hov:#2c3260;--link:#ffb347}
+html[data-mod="11"]{--panel:var(--paper);--sep:var(--bd);--bar:var(--mod);--tab:var(--tint);--tb:var(--paper);--hov:var(--hd);--link:var(--ink);--fg:var(--ink);--mut:var(--muted)}
+:root[data-theme="dark"][data-mod="11"]{--bar:var(--mod);--tab:#252c4a;--tb:var(--paper);--sep:var(--bd);--hov:var(--hd);--link:var(--acc-ink)}
 html[data-mod="11"] #mb .ttl{font-weight:800}
 html[data-mod="11"] main{gap:16px;padding:16px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
 html[data-mod="11"] .wrap,html[data-mod="11"] #frames,html[data-mod="11"] #con{border:2px solid var(--bd);box-shadow:4px 4px 0 var(--sh)}
-html[data-mod="11"] .ph,html[data-mod="11"] .bar{background:var(--bar);border:2px solid var(--bd);font-weight:800;color:#1d2233}
-:root[data-theme="dark"][data-mod="11"] .ph,:root[data-theme="dark"][data-mod="11"] .bar{color:#eef0fa}
+html[data-mod="11"] .ph,html[data-mod="11"] .bar{background:var(--bar);border:2px solid var(--bd);font-weight:800;color:var(--ink)}
+:root[data-theme="dark"][data-mod="11"] .ph,:root[data-theme="dark"][data-mod="11"] .bar{color:var(--ink)}
 html[data-mod="11"] .hint{border:2px solid var(--bd);border-top:0}
 html[data-mod="11"] .tt{border:2px solid var(--bd);border-bottom:0;border-radius:10px 10px 0 0}
-html[data-mod="11"] .tt.on{background:var(--mod);color:#1d2233;box-shadow:none}
+html[data-mod="11"] .tt.on{background:var(--mod);color:var(--ink);box-shadow:none}
 html[data-mod="11"] #set,html[data-mod="11"] .rc{border:2.5px solid var(--bd);border-radius:14px;box-shadow:6px 6px 0 var(--sh)}
-html[data-mod="11"] .tabs button.on{background:var(--mod);color:#1d2233;box-shadow:none}
+html[data-mod="11"] .tabs button.on{background:var(--mod);color:var(--ink);box-shadow:none}
 
 /* телефон: панели друг под другом, страница прокручивается */
 @media (max-width:760px){
@@ -230,18 +231,61 @@ html[data-mod="11"] .tabs button.on{background:var(--mod);color:#1d2233;box-shad
 
 /* подписи у главных кнопок и аккуратные группы в панели инструментов */
 #tb button[title^="Запустить"],#tb button[title^="Остановить"]{width:auto;display:flex;align-items:center;gap:6px;padding:0 12px 0 8px;font:800 .95rem/1 "Nunito",system-ui,sans-serif}
-#tb button[title^="Запустить"]{background:#7ee2a8}
+#tb button[title^="Запустить"]{background:var(--acc);color:#fff}
+#tb button[title^="Запустить"] img{filter:brightness(0) invert(1) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)}
+#tb button[title^="Запустить"]:hover{background:var(--acc);filter:brightness(1.1)}
 #tb button[title^="Запустить"]::after{content:"Запуск"}
 #tb button[title^="Остановить"]::after{content:"Стоп"}
 #tb button[title^="Открыть файл"],#tb button[title^="Остановить"]{margin-right:12px}
-:root[data-theme="dark"] #tb button[title^="Запустить"]{background:#7ee2a8}
-:root[data-theme="dark"] #tb button[title^="Запустить"]:hover{background:#9af0be}
+:root[data-theme="dark"] #tb button[title^="Запустить"]{background:var(--acc);color:#141829;filter:none}
+:root[data-theme="dark"] #tb button[title^="Запустить"] img{filter:brightness(0) invert(1) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)}
+#tb button[title^="Остановить"] img{filter:brightness(0) saturate(100%) invert(52%) sepia(52%) saturate(2200%) hue-rotate(326deg) brightness(101%) contrast(94%) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)}
 .dd .it,.dd .ai{padding-top:7px;padding-bottom:7px}
 @media (max-width:760px){#tb button[title^="Запустить"]::after,#tb button[title^="Остановить"]::after{display:none}#tb button[title^="Запустить"],#tb button[title^="Остановить"]{width:40px;padding:0;justify-content:center}}
 
 /* вкладки можно перетаскивать */
 .tab,.tt{cursor:grab}
 .tab.drag,.tt.drag{cursor:grabbing;opacity:.88;box-shadow:0 6px 14px rgba(0,0,0,.28);transform:translateY(-2px)}
+
+/* один оттенок: подсветка кода, подсказки, ссылки — только индиго */
+.hr{color:#3b4896}.hb{color:#6573c3}.hs{color:#8090cf}.hk{color:#1f2a5c}.hc{color:#7c84a3}
+:root[data-theme="dark"] .hr{color:#a6b2ee}:root[data-theme="dark"] .hb{color:#8b98dc}:root[data-theme="dark"] .hs{color:#b6c0ef}:root[data-theme="dark"] .hk{color:#e3e8ff}:root[data-theme="dark"] .hc{color:#7c84a3}
+.hp h3{color:var(--acc-ink);border-bottom-color:var(--tint)}
+:root[data-theme="dark"] .hp h3{color:var(--acc-ink);border-bottom-color:var(--tint)}
+.hp a{color:var(--acc)}
+:root[data-theme="dark"] .hp a{color:var(--acc-ink)}
+.hp code{background:var(--soft);color:var(--acc-ink);border-color:var(--tint)}
+.hp .note{background:var(--soft);border-left-color:var(--acc)}
+:root[data-theme="dark"] .hp .note{background:var(--soft);border-left-color:var(--acc)}
+.hp td:first-child{background:var(--soft)}
+.hp table,.hp td{border-color:var(--tint)}
+#msg{color:#b3261e}
+:root[data-theme="dark"] #msg{color:#ff8f8f}
+.rc button{background:var(--acc);color:#fff}
+:root[data-theme="dark"] .rc button{color:#141829}
+#tk-res .ok,.rt tr.ok td:last-child,.it.done{color:var(--acc-ink)}
+.bd.g,.bd.y,.bd.b{background:var(--tint);color:var(--ink)}
+#prog,#cnt,#prog.all{color:#14532d;background:#c9f7e5}
+:root[data-theme="dark"] #prog,:root[data-theme="dark"] #cnt,:root[data-theme="dark"] #prog.all{color:#4ade80;background:#17351f;border-color:var(--bd)}
+:root[data-theme="dark"] #mb .home{background:var(--acc);color:#141829;border-color:var(--bd)}
+:root[data-theme="dark"] #tk-res .ok,:root[data-theme="dark"] .rt tr.ok td:last-child,:root[data-theme="dark"] .it.done{color:var(--acc-ink)}
+:root[data-theme="dark"] .bd.g,:root[data-theme="dark"] .bd.y,:root[data-theme="dark"] .bd.b{background:var(--tint);color:var(--ink)}
+:root[data-theme="dark"] #task{background:var(--soft);border-color:var(--bd);color:var(--ink)}
+:root[data-theme="dark"] .hp h3,:root[data-theme="dark"] .hp h4{color:var(--acc-ink);border-color:var(--tint)}
+
+/* Стоп — красный */
+#tb button[title^="Остановить"]{background:#fff;color:#1b2136}
+#tb button[title^="Остановить"]:hover{background:#fdeaea;filter:none}
+#tb button[title^="Остановить"] img{filter:brightness(0) saturate(100%) invert(52%) sepia(52%) saturate(2200%) hue-rotate(326deg) brightness(101%) contrast(94%) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)}
+:root[data-theme="dark"] #tb button[title^="Остановить"]{background:#fff;color:#1b2136}
+:root[data-theme="dark"] #tb button[title^="Остановить"]:hover{background:#fdeaea;filter:none}
+
+/* консоль: в тёмной теме своя, более глубокая панель — не сливается с редактором */
+:root[data-theme="dark"] #out,:root[data-theme="dark"] #con{background:#0d1126;border-color:#5a63a0;color:#e6ebff;box-shadow:inset 0 3px 10px #000a,4px 4px 0 var(--sh)}
+
+/* кнопка темы: в тёмной теме тёмная плашка — иначе значок сливается с фоном */
+:root[data-theme="dark"] #themeBtn{background:#262b4a;border-color:#5a63a0;color:#ffd479}
+:root[data-theme="dark"] #themeBtn:hover{background:#2c3260;filter:none}
 </style>
 </head><body>
 <div id="mb"><a class="home" href="index.html" title="Выбор модуля">← Выбор модуля</a><span id="prog" title="Верно решённые задания / вкладки с выбранным заданием">✔ Решено: 0/0</span><button id="themeBtn" type="button" title="Светлая / тёмная тема" aria-label="Переключить тему"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div><div id="tb"></div>
