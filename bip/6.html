@@ -172,6 +172,7 @@ pre{margin:0;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 .code{background:var(--code);color:var(--code-t);border-radius:14px;padding:12px 14px}
 .out{background:#000;color:#8dffb0;border-radius:14px;padding:10px 14px;margin-top:8px;min-height:44px}
 .out.err{color:#ff9a9a}
+.out .hint{color:#ffd166;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px}
 .lab{font-size:14px;color:var(--muted);font-weight:700;margin:12px 0 4px}
 .task{background:var(--glow);border-radius:14px;padding:12px 14px;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere;white-space:pre-line;line-height:1.45;font-size:16px}
 .task b{display:inline;font-weight:900}
@@ -491,6 +492,39 @@ function run(code,inputs){
    p++;stmt(l)}}
  try{block(L.length?L[0].ind:0)}catch(x){if(x&&x.sig)throw Error(`Строка ${(L.find(z=>z.t===x.sig)||{n:1}).n}: ${x.sig} работает только внутри цикла.`);throw x}return io.out}
 
+/* ---------- подсказки в окне «Что получилось»: скобки, кавычки, отступы ---------- */
+function scanCode(code){
+ const out=[],opens=[],extra=[];let q=null,line=1,oAll=0,cAll=0,tabLine=0;
+ for(let i=0;i<code.length;i++){const c=code[i];
+  if(c==='\n'){if(q&&q.length<3)q=null;line++;continue}
+  if(q){if(q.length===3){if(code.startsWith(q,i)){i+=2;q=null}}else if(c===q)q=null;continue}
+  if(c==='#'){const j=code.indexOf('\n',i);if(j<0)break;i=j-1;continue}
+  if(c==='"'||c==="'"){if(code.startsWith(c+c+c,i)){q=c+c+c;i+=2}else q=c;continue}
+  if(c==='('){oAll++;opens.push(line)}
+  else if(c===')'){cAll++;if(opens.length)opens.pop();else extra.push(line)}
+ }
+ if(oAll!==cAll||extra.length){
+  const base=`Скобки не сходятся: открыто ( — ${oAll}, закрыто ) — ${cAll}.`;
+  if(extra.length)out.push(`${base} Лишняя закрывающая скобка в строке ${extra[0]}.`);
+  else if(oAll>cAll)out.push(`${base} Не хватает ${oAll-cAll} закрывающей скобки ).`+(opens.length?` Скобка из строки ${opens[opens.length-1]} осталась без пары.`:''));
+  else out.push(`${base} Закрывающих больше на ${cAll-oAll}.`);
+ }
+ if(q)out.push('Не закрыта кавычка — открой и закрой одной и той же кавычкой.');
+ const lines=code.split('\n');
+ lines.forEach((raw,idx)=>{
+  const lead=raw.match(/^[ \t]*/)[0];
+  if(lead.includes('\t')&&!tabLine)tabLine=idx+1;
+  const body=raw.trim().replace(/\s+#.*$/,'');
+  if(!body||body[0]==='#'||!body.endsWith(':'))return;
+  let j=idx+1;while(j<lines.length&&!lines[j].trim())j++;
+  if(j>=lines.length){out.push(`Строка ${idx+1}: после : нужна строка с отступом — 4 пробела слева.`);return}
+  const nxt=lines[j].match(/^[ \t]*/)[0].replace(/\t/g,'    ').length;
+  if(nxt<=lead.replace(/\t/g,'    ').length)out.push(`Строка ${idx+1}: после : нужна строка с отступом — 4 пробела слева.`);
+ });
+ if(tabLine)out.push(`Строка ${tabLine}: отступ делай пробелами, а не табуляцией.`);
+ return out;
+}
+
 /* ---------- урок ---------- */
 /* мягкое сравнение ответов: регистр, лишние пробелы, знаки препинания и ё/е не важны */
 const Q=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/(\d)\.(\d)/g,'$1\u0001$2').replace(/[.,;:!?"'`«»“”„‘’()\[\]{}<>…—–_]/g,' ').replace(/\u0001/g,'.').replace(/[ \t\r\f\v\u00a0]+/g,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
@@ -736,7 +770,8 @@ function show(){const s=STEPS[step];MAP=s.cv||null;lastWorld=null;saveState();pe
   if(!code.trim()){say('Тут пусто! Напиши команду — иначе мне нечего проверять.','bad');return}
   if(code===lastTry){say('Такой код ты уже запускал, и я уже сказал, в чём ошибка. Поменяй что-нибудь и попробуй снова!','bad');return}
   lastTry=code;
-  try{const o=run(code,s.inp||[]);con.className='out';con.innerHTML=`<pre>${outText(o,s)}</pre>`;typoHint='';if(s.cv)$('#field').innerHTML=tHTML(lastWorld,TG(s));
+  const hints=scanCode(code),hh=hints.length?`<div class="hint">${hints.map(h=>'⚠ '+esc(h)).join('\n')}</div>`:'';
+  try{const o=run(code,s.inp||[]);con.className='out';con.innerHTML=hh+`<pre>${outText(o,s)}</pre>`;typoHint='';if(s.cv)$('#field').innerHTML=tHTML(lastWorld,TG(s));
    const bad=s.check(code,i=>run(code,i));
    if(bad){let exp='';try{if(s.sol)exp=run(s.sol,s.inp||[])}catch(e){}
     const soft=exp!==''&&!eq(o,exp);
@@ -745,7 +780,7 @@ function show(){const s=STEPS[step];MAP=s.cv||null;lastWorld=null;saveState();pe
     fail(bad,s);return}
    passed[step]=true;nav();mood('happy');meter(0);say(fails>=3?pick(CALM):pick(OK),'ok');
    const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');ed.readOnly=true;
-  }catch(e){con.className='out err';con.innerHTML=`<pre>${esc(e.message)}</pre>`;if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s));fail(e.message,s)}};
+  }catch(e){con.className='out err';con.innerHTML=hh+`<pre>${esc(e.message)}</pre>`;if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s));fail(e.message,s)}};
 }
 function fail(msg,s,soft){fails++;total++;log[step]=fails;const L=Math.min(fails,4);
  if(soft){mood('idle');meter(0);let t='Почти получилось! '+msg;if(fails>=2)t+='\nПодсказка: '+s.hint;if(fails>=6)t+='\nВот ответ, перепиши его сам:\n'+s.sol;say(t,'bad');return}
