@@ -142,7 +142,9 @@ h2{
   box-shadow:0 6px 0 rgba(35,40,58,.05);
   transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
 }
-.card.c7{--ac:#e8590c;--ac2:#ff922b}
+.card.c6{--ac:#f08c00;--ac2:#ffd43b}
+.card.c7{--ac:#e64980;--ac2:#f783ac}
+.card.c8{--ac:#9c5cf0;--ac2:#c4a1ff}
 .card.c9{--ac:#12b886;--ac2:#5eead4}
 .card.c10{--ac:#4f7df9;--ac2:#a78bfa}
 .card:hover,.card:focus-visible{
@@ -436,7 +438,7 @@ footer{border-top:2.5px solid var(--edge);text-align:left}
         ошибайся слишком часто: за ошибки я сержусь, и чем больше ошибок, тем сильнее!
       </p>
       <div class="badges">
-        <span>7–10 классы</span>
+        <span>6–10 классы</span>
         <span>Проверка кода внутри уроков</span>
       </div>
     </div>
@@ -447,6 +449,19 @@ footer{border-top:2.5px solid var(--edge);text-align:left}
     <p class="sub reveal d1">Каждый курс — это категории уроков: сначала объяснение, потом задания с проверкой.</p>
 
     <div class="courses">
+      <a class="card c6 reveal d1" href="6.html" data-name="Бип учит черепаху — 6 класс">
+        <span class="num">6</span>
+        <h3>Черепаха</h3>
+        <span class="who">6.html</span>
+        <div class="topics">
+          <span>команды черепахи</span><span>линии и углы</span><span>координаты</span>
+          <span>фигуры</span><span>цвет и заливка</span>
+        </div>
+        <span class="go">Открыть курс
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
       <a class="card c7 reveal d1" href="7.html" data-name="Бип учит робота — 7 класс">
         <span class="num">7</span>
         <h3>Робот</h3>
@@ -460,7 +475,7 @@ footer{border-top:2.5px solid var(--edge);text-align:left}
         </span>
       </a>
 
-      <a class="card reveal d1" href="8.html" data-name="Бип учит Python — 8 класс">
+      <a class="card c8 reveal d1" href="8.html" data-name="Бип учит Python — 8 класс">
         <span class="num">8</span>
         <h3>Основы Python</h3>
         <span class="who">8.html</span>
@@ -521,7 +536,7 @@ footer{border-top:2.5px solid var(--edge);text-align:left}
   </section>
 
   <footer class="reveal">
-    <b>Бип-бип!</b> Школа робота Бипа · Python для 7, 8, 9 и 10 классов
+    <b>Бип-бип!</b> Школа робота Бипа · Python для 6, 7, 8, 9 и 10 классов
   </footer>
 
 </div>
@@ -573,7 +588,7 @@ const PHRASES = [
   "Привет! Я Бип!",
   "Выбери курс — и погнали!",
   "Учусь я на Python. А ты?",
-  "7, 8, 9 или 10 класс?",
+  "6, 7, 8, 9 или 10 класс?",
   "За ошибки сержусь, но помогаю!"
 ];
 const sayEl = document.getElementById("say");
