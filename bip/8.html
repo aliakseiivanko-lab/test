@@ -430,7 +430,7 @@ function run(code,inputs){
 /* ---------- урок ---------- */
 /* мягкое сравнение ответов: регистр, лишние пробелы, знаки препинания и ё/е не важны */
 const Q=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/(\d)\.(\d)/g,'$1\u0001$2').replace(/[.,;:!?"'`«»“”„‘’()\[\]{}<>…—–_]/g,' ').replace(/\u0001/g,'.').replace(/[ \t\r\f\v\u00a0]+/g,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
-let typoHint='';
+let typoHint='',okHint='';
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function noteTypo(a,b){
   const A=Q(a).split('\n'),B=Q(b).split('\n');if(A.length!==B.length)return;
@@ -440,7 +440,23 @@ function noteTypo(a,b){
     if(n>=3&&lev(x,y)<=Math.max(1,Math.round(n*.2)))typoHint=`Похоже, опечатка: ты написал «${rawA[i]||''}», а нужно «${rawB[i]||''}». Регистр букв не важен.`;
     return}
 }
-const eq=(a,b)=>{const x=Q(a),y=Q(b);if(x===''||y==='')return String(a).trim()===String(b).trim();if(x===y)return true;if(!typoHint)noteTypo(a,b);return false};
+const isNum=s=>/^-?\d+(?:\.\d+)?$/.test(s);
+const wordEq=(a,b)=>{if(a===b)return true;if(isNum(a)||isNum(b))return false;const n=Math.max(a.length,b.length);return n>=5&&lev(a,b)<=Math.max(1,Math.floor(n/3))};
+function lineEq(x,y){
+  if(x===y)return 1;
+  if(isNum(x)||isNum(y))return 0;
+  const A=x.split(' ').filter(Boolean),B=y.split(' ').filter(Boolean);
+  if(A.length!==B.length)return 0;
+  let soft=false;
+  for(let i=0;i<A.length;i++){if(A[i]===B[i])continue;if(!wordEq(A[i],B[i]))return 0;soft=true}
+  return soft?2:1}
+const eq=(a,b)=>{const x=Q(a),y=Q(b);if(x===''||y==='')return String(a).trim()===String(b).trim();if(x===y)return true;
+ const A=x.split('\n'),B=y.split('\n');
+ if(A.length!==B.length){if(!typoHint)noteTypo(a,b);return false}
+ let soft=false;
+ for(let i=0;i<A.length;i++){const r=lineEq(A[i],B[i]);if(!r){if(!typoHint)noteTypo(a,b);return false}if(r===2)soft=true}
+ if(soft&&!okHint)okHint='Пиши внимательнее, но я принял ответ: опечатки, ё/е, пробелы и знаки препинания не считаются ошибкой.';
+ return true};
 const NAME_OK=(a,b)=>a.includes('Аня')&&!a.includes('Макс')&&b.includes('Макс')&&!b.includes('Аня');
 const L1=[
 {say:"**Привет, я Бип**\nЯ робот-учитель. Понимаю только язык Python.\n\n**Что такое программа**\nЭто список команд. Я выполняю их по порядку: сверху вниз.\n\n**Честное предупреждение**\nЯ сержусь, когда в коде ошибки. Чем больше ошибок, тем сильнее злюсь!"},
@@ -448,7 +464,7 @@ const L1=[
  notes:[['print','команда «напечатай»'],['( )','скобки: внутри них пишем, что именно сказать'],['" "','кавычки: между ними лежит текст'],['Привет!','сам текст — его я и скажу']]},
 {task:"**Скажи: Привет, мир!**\n\n1. Напиши команду print.\n2. Поставь скобки.\n3. Внутри скобок напиши текст в кавычках: Привет, мир!\n4. Запусти программу.",say:"Первое задание!\nСкажи ровно: Привет, мир!\nПиши команду в окне ниже.",ph:'print("...")',
  hint:"Порядок такой: print, скобки, кавычки, текст.\nВнутри кавычек: Привет, мир!",sol:`print("Привет, мир!")`,
- check:(c,r)=>eq(r([]).trim(),'Привет, мир!')?null:'Я должен сказать ровно: Привет, мир! Проверь буквы, запятую и восклицательный знак.'},
+ check:(c,r)=>eq(r([]).trim(),'Привет, мир!')?null:'Я должен сказать ровно: Привет, мир! Знаки препинания не важны, а слова — важны.'},
 {say:"**Зачем кавычки**\nКавычки говорят мне: «Это текст, а не команда».\nБез них я не пойму, что делать.\n\n**Какие бывают**\nМожно брать одинарные ~'...'~ или двойные.\nГлавное — открыть и закрыть одной и той же кавычкой.",code:`print("Привет")\nprint('Привет')`},
 {task:"**Скажи: Меня зовут Бип**\n\n1. Скажи: Меня зовут Бип.\n2. Возьми одинарные кавычки.",say:"Теперь попробуй одинарные кавычки.\nСкажи: Меня зовут Бип",ph:"print('...')",
  hint:"Открывающая и закрывающая кавычки должны быть одинаковыми: 'Меня зовут Бип'.",sol:`print('Меня зовут Бип')`,
@@ -619,10 +635,14 @@ const L5=[
 {task:"**Сравни возраст**\n\n1. Создай age = 12.\n2. Выведи ответ на вопрос: age >= 12?",say:"Проверим сравнение.\nЗаведи age = 12 и спроси, не меньше ли ему 12.",ph:'age = 12\nprint(...)',
  hint:"print(age >= 12) — ответ будет True.",sol:`age = 12\nprint(age >= 12)`,
  check:(c,r)=>eq(r([]).trim(),'True')&&/>=/.test(c)?null:'Должно получиться True. Нужно сравнение age >= 12.'},
-{task:"**Сравни имя с «Бип»**\n\n1. Спроси имя (name) через input.\n2. Выведи, равно ли имя слову Бип.",say:"Спроси имя.\nПроверь, Бип это или нет.",ph:'name = input("...")\nprint(name == ...)',inp:['Бип'],
+{task:"**Сравни имя с «Бип»**\n\n1. Спроси имя (name) через input.\n2. Выведи, равно ли имя слову Бип (регистр не важен).",say:"Спроси имя.\nПроверь, Бип это или нет.\nБольшие и маленькие буквы я не различаю.",ph:'name = input("...")\nprint(name == ...)',inp:['Бип'],
  hint:"print(name == 'Бип') — два знака равно и слово в кавычках.",sol:`name = input("Как тебя зовут? ")\nprint(name == "Бип")`,
  check:(c,r)=>{if(!/input\(/.test(c))return NOIN;if(!/==/.test(c))return'Нужно сравнение через ==.';
-  return eq(res(r(['Бип'])),'True')&&eq(res(r(['Вася'])),'False')?null:'Для имени Бип нужно True, для Васи — False.'}},
+  const ok=['Бип','бип','БИП'].some(s=>eq(res(r([s])),'True'))&&eq(res(r(['Вася'])),'False');
+  if(ok)return null;
+  const m=c.match(/==\s*['"]([^'"]*)['"]/);
+  if(m&&Q(m[1])!=='бип')return`Сравнивай со словом «Бип», а у тебя «${m[1]}». Регистр не важен.`;
+  return'Для имени Бип нужно True, для Васи — False.'}},
 {say:"**Команда if**\n~if~ значит «если». Я делаю что-то только при ответе ~True~.\n\n**Три правила**\n1. После условия ставь двоеточие ~:~.\n2. Действие пиши на следующей строке.\n3. Перед действием — отступ 4 пробела.\n\nПосмотри пример.",
  code:`age = 12\nif age >= 10:\n    print("Ты уже большой!")\n    print("Можно кататься на горке")\nprint("Конец")`,
  notes:[['if age >= 10:','если age >= 10 — двоеточие в конце!'],['    print(...)','отступ из 4 пробелов — это «внутри if»'],['print("Конец")','без отступа: выполняется всегда']]},
@@ -989,7 +1009,7 @@ function say(t,kind){clearInterval(typer);const b=$('#bubble');b.className='bubb
   if(ci>=sg[1].length){si++;ci=0}
  },16)}
 function start(lv){LV=lv||LV;STEPS=[0,L1,L2,L3,L4,L5,L6,L7,L8][LV];const sv=SAVED[LV];step=sv?sv.step:0;total=sv?sv.total:0;log=sv?[...sv.log]:[];passed=sv?[...sv.passed]:STEPS.map(()=>false);if(location.hash!=="#lesson")location.hash="lesson";$('#menu').classList.add('hide');$('#lesson').classList.remove('hide');show()}
-function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';typoHint='';mood('idle');meter(0);
+function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';typoHint='';okHint='';mood('idle');meter(0);
  $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
  nav();
  const p=$('#panel');
@@ -1019,14 +1039,14 @@ function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';typ
   if(!code.trim()){say('Тут пусто! Напиши команду — иначе мне нечего проверять.','bad');return}
   if(code===lastTry){say('Такой код ты уже запускал, и я уже сказал, в чём ошибка. Поменяй что-нибудь и попробуй снова!','bad');return}
   lastTry=code;
-  try{const o=run(code,s.inp||[]);con.className='out';con.innerHTML=`<pre>${esc(o)||' '}</pre>`;typoHint='';
+  try{const o=run(code,s.inp||[]);con.className='out';con.innerHTML=`<pre>${esc(o)||' '}</pre>`;typoHint='';okHint='';
    const bad=s.check(code,i=>run(code,i));
    if(bad){let exp='';try{if(s.sol)exp=run(s.sol,s.inp||[])}catch(e){}
     const soft=exp!==''&&!eq(o,exp);
     if(soft){const cut=x=>{const t=String(x).trim();return t?'«'+t.slice(0,160)+(t.length>160?'…':'')+'»':'(пусто)'};
-     fail(`Код сработал, но текст вывода не тот.\nТы вывел: ${cut(o)}\n${bad}`,s,true);return}
+     fail(`Код сработал, но текст вывода не тот.\nты ввёл:\n${cut(o)}\n${bad}`,s,true);return}
     fail(bad,s);return}
-   passed[step]=true;nav();mood('happy');meter(0);say(fails>=3?pick(CALM):pick(OK),'ok');
+   passed[step]=true;nav();mood('happy');meter(0);say(okHint?'Принято! '+okHint+'\n'+(fails>=3?pick(CALM):pick(OK)):(fails>=3?pick(CALM):pick(OK)),'ok');typoHint='';okHint='';
    const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');ed.readOnly=true;
   }catch(e){con.className='out err';con.innerHTML=`<pre>${esc(e.message)}</pre>`;fail(e.message,s)}};
 }

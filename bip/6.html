@@ -741,7 +741,7 @@ function show(){const s=STEPS[step];MAP=s.cv||null;lastWorld=null;saveState();pe
    if(bad){let exp='';try{if(s.sol)exp=run(s.sol,s.inp||[])}catch(e){}
     const soft=exp!==''&&!eq(o,exp);
     if(soft){const cut=x=>{const t=String(x).trim();return t?'«'+t.slice(0,160)+(t.length>160?'…':'')+'»':'(пусто)'};
-     fail(`Код сработал, но текст вывода не тот.\nТы вывел: ${cut(o)}\n${bad}`,s,true);return}
+     fail(`Код сработал, но текст вывода не тот.\nты ввёл:\n${cut(o)}\n${bad}`,s,true);return}
     fail(bad,s);return}
    passed[step]=true;nav();mood('happy');meter(0);say(fails>=3?pick(CALM):pick(OK),'ok');
    const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');ed.readOnly=true;
