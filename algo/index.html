@@ -15,89 +15,166 @@ document.documentElement.setAttribute('data-theme',t);})();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3f6ff;--grid:#d9e2fa;--paper:#fff;--ink:#1d2233;--muted:#4b5275;--edge:#1d2233;--good:#1f9d55;--orange:#ff7a1a;--ov:rgba(243,246,255,.96);--display:"Unbounded","Arial Rounded MT Bold",system-ui,sans-serif}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#141728;--grid:#1f2441;--paper:#1d2140;--ink:#eef0fa;--muted:#a9aed0;--edge:#d5daf5;--good:#3ddc84;--ov:rgba(20,23,40,.96)}
+:root{
+  color-scheme:light;
+  --bg:#f3f6ff; --grid:#d9e2fa; --paper:#ffffff;
+  --ink:#1d2233; --muted:#4b5275; --edge:#1d2233;
+  --good:#1f9d55; --orange:#ff7a1a; --ov:rgba(243,246,255,.96);
+  --display:"Unbounded","Arial Rounded MT Bold",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141728; --grid:#1f2441; --paper:#1d2140;
+  --ink:#eef0fa; --muted:#a9aed0; --edge:#d5daf5;
+  --good:#3ddc84; --ov:rgba(20,23,40,.96);
+}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{min-height:100vh;overflow-x:hidden;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:400 17px/1.55 "Nunito","Trebuchet MS",system-ui,sans-serif}
+body{
+  min-height:100vh;overflow-x:hidden;
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  color:var(--ink);font:400 17px/1.55 "Nunito","Trebuchet MS",system-ui,sans-serif;
+}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+/* шапка */
 header{display:flex;align-items:center;gap:12px;padding:20px 0}
-.logo{width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--orange);border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge)}
-.logo svg{width:26px;height:26px;stroke:#1d2233;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.logo .dot{fill:#1d2233;stroke:none}
+header img{width:44px;height:44px;flex:none}
 header b{font:700 1rem/1.2 var(--display)}
-header .tag{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:800;color:var(--muted)}
-header .tag i{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
-.home-btn{margin-left:auto}.home-btn,.theme-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;background:var(--paper);color:var(--ink);border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge);font:800 .95rem/1 "Nunito",system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .12s,box-shadow .12s}
-.theme-btn{width:44px;padding:0;justify-content:center}
-.home-btn:hover,.theme-btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
-.home-btn svg,.theme-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.status{
+  display:flex;align-items:center;gap:8px;
+  font-size:.88rem;font-weight:800;color:var(--muted);
+}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
+.theme-btn{
+  flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;
+  background:var(--paper);color:var(--ink);
+  border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge);
+  transition:transform .12s,box-shadow .12s;
+}
+.theme-btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.theme-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .theme-btn .sun,:root[data-theme="dark"] .theme-btn .moon{display:none}
 :root[data-theme="dark"] .theme-btn .sun{display:block}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:48px;align-items:center;padding:36px 0 52px}
+
+.home-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;background:var(--paper);color:var(--ink);border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge);font:800 .95rem/1 "Nunito",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .12s,box-shadow .12s}
+.home-btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.home-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* герой */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:48px;align-items:center;padding:36px 0 52px}
 .hero h1{font:700 clamp(1.9rem,4.6vw,3.1rem)/1.12 var(--display);letter-spacing:-.02em;margin-bottom:18px}
-.hero p{max-width:36em;color:var(--muted);font-size:1.08rem}
+.hero p{max-width:34em;color:var(--muted);font-size:1.08rem}
 .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.badges span{background:var(--paper);border:2px solid var(--edge);border-radius:10px;padding:5px 12px;font-size:.9rem;font-weight:800}
-.mascot{width:190px;animation:bob 2.6s ease-in-out infinite}.mascot svg{width:100%;display:block;overflow:visible}
+.badges span{
+  background:var(--paper);border:2px solid var(--edge);border-radius:10px;
+  padding:5px 12px;font-size:.9rem;font-weight:800;
+}
+.robot-zone{display:flex;flex-direction:column;align-items:center;gap:18px}
+.bubble{
+  position:relative;width:100%;height:96px;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:12px 14px;font-weight:800;font-size:1rem;
+  background:var(--paper);border:2.5px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);
+}
+.bubble::before,.bubble::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:10px solid transparent;border-bottom:0}
+.bubble::before{top:100%;border-top-color:var(--edge)}
+.bubble::after{top:calc(100% - 3.5px);border-top-color:var(--paper);z-index:1}
+.caret{display:inline-block;width:2px;height:1em;background:var(--orange);margin-left:2px;vertical-align:-2px;animation:caret .8s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.robot{width:180px;display:block;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.mascot .eye{fill:#5ee0ff;animation:blink 4.6s infinite}.mascot .ball{fill:#ffb020}
+.robot .eye{fill:#5ee0ff;animation:blink 4.6s infinite}
 @keyframes blink{0%,91%,100%{opacity:1}94%,97%{opacity:.12}}
+.robot .ball{fill:#ffb020;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.28)}}
+.robot .armR{transform-box:fill-box;transform-origin:50% 10%;animation:wave 2.3s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-26deg)}}
+
+/* карточки */
 h2{font:700 clamp(1.3rem,3vw,1.8rem)/1.2 var(--display);margin-bottom:8px}
 .sub{color:var(--muted);margin-bottom:26px}
-.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px}
-.card{--c:#ffd166;--sh:var(--edge);display:flex;flex-direction:column;text-decoration:none;background:var(--paper);border:2.5px solid var(--edge);border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 var(--sh);transition:transform .15s,box-shadow .15s}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.card{
+  --c:var(--orange);--sh:var(--edge);
+  display:flex;flex-direction:column;text-decoration:none;
+  background:var(--paper);border:2.5px solid var(--edge);border-radius:22px;overflow:hidden;
+  box-shadow:6px 6px 0 var(--sh);
+  transition:transform .15s,box-shadow .15s;
+}
 .card.c6{--c:#ffd166}.card.c7{--c:#ff9fc0}.card.c8{--c:#c4b5fd}.card.c9{--c:#8fe3c0}.card.c10{--c:#a5b8ff}.card.c11{--c:#5eead4}
 :root[data-theme="dark"] .card{--sh:var(--c)}
 .card:hover,.card:focus-visible{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--sh)}
 .card:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--sh)}
-.top{display:flex;align-items:center;justify-content:space-between;background:var(--c);padding:18px 20px;border-bottom:2.5px solid var(--edge)}
-.ic{width:64px;height:64px;display:grid;place-items:center;background:#fff;border:2.5px solid #1d2233;border-radius:18px}
-.ic svg{width:44px;height:44px;stroke:#1d2233;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.num{background:#fff;color:#1d2233;border:2.5px solid #1d2233;border-radius:12px;padding:3px 12px;font:700 1rem/1.4 var(--display)}
+.top{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  background:var(--c);color:#1d2233;padding:18px 20px;border-bottom:2.5px solid var(--edge);
+}
+.top h3{font:700 1.02rem/1.3 var(--display);overflow-wrap:anywhere}
+.grade{
+  flex:none;order:2;background:#fff;color:#1d2233;border:2.5px solid #1d2233;border-radius:12px;
+  padding:3px 10px;font:700 .95rem/1.4 var(--display);white-space:nowrap;
+}
 .body{display:flex;flex-direction:column;gap:14px;padding:20px;flex:1}
-.card h3{font:700 1.1rem/1.3 var(--display)}
+.who{font-weight:800;font-size:.92rem}
+.desc{color:var(--muted);font-size:.97rem;line-height:1.45}
+.desc b{color:var(--ink)}
 .topics{display:flex;flex-wrap:wrap;gap:7px}
 .topics span{border:2px solid var(--grid);border-radius:8px;padding:2px 10px;font-size:.84rem;font-weight:700;color:var(--muted)}
-.go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:var(--edge);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800}
+.go{
+  margin-top:auto;display:flex;align-items:center;justify-content:space-between;
+  background:var(--edge);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;
+}
 .go svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .card:hover .go svg{transform:translateX(4px)}
+
 footer{margin-top:56px;padding:22px 0 36px;border-top:2.5px solid var(--edge);color:var(--muted);font-size:.92rem}
 footer b{color:var(--ink)}
-.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--ov);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+
+/* оверлей запуска */
+.ov{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--ov);backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;
+}
 .ov.show{opacity:1;visibility:visible}
 .ov-box{text-align:center;padding:0 20px}
-.ov-ic{width:88px;height:88px;margin:0 auto;display:grid;place-items:center;background:#fff;border:2.5px solid #1d2233;border-radius:24px;box-shadow:4px 4px 0 var(--edge);animation:jump .45s ease-in-out infinite alternate}
-.ov-ic svg{width:54px;height:54px;stroke:#1d2233;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-@keyframes jump{to{transform:translateY(-12px) rotate(3deg)}}
-.ov-name{font:700 clamp(1.1rem,3.5vw,1.5rem)/1.3 var(--display);margin:22px 0 18px}
+.ov img{width:110px;animation:jump .45s ease-in-out infinite alternate}
+@keyframes jump{to{transform:translateY(-14px) rotate(3deg)}}
+.ov-name{font:700 clamp(1.1rem,3.5vw,1.5rem)/1.3 var(--display);margin:18px 0}
 .ov-bar{width:min(340px,72vw);height:14px;margin:0 auto 12px;border:2.5px solid var(--edge);border-radius:999px;background:var(--paper);overflow:hidden}
 .ov-bar span{display:block;height:100%;width:0;background:var(--orange);transition:width .05s linear}
 .ov-status{color:var(--muted);font-weight:700;font-size:.95rem}
-@media (max-width:760px){.hero{grid-template-columns:1fr;gap:24px;padding-top:20px}.mascot{width:110px;order:-1}header .tag,.home-btn span{display:none}.home-btn{padding:0 10px}.theme-btn{margin-left:0}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.001ms!important}}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;gap:30px;padding-top:20px}
+  .robot-zone{order:-1;flex-direction:row-reverse;align-items:flex-end;justify-content:flex-start}
+  .robot{width:110px;flex:none}
+  .bubble{height:84px;font-size:.92rem;margin-bottom:34px}
+  .bubble::before,.bubble::after{display:none}
+  .status,.home-btn span{display:none}
+  .home-btn{padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+}
 </style>
 </head>
 <body>
-
 <div class="wrap">
 
-  <header class="reveal">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 17 L9 7 L14 17 L19 7"/>
-        <circle class="dot" cx="9" cy="7" r="1.6"/>
-        <circle class="dot" cx="19" cy="7" r="1.6"/>
-      </svg>
-    </div>
+  <header>
+    <img src="../favicon.svg" alt="">
     <b>Полигон исполнителей</b>
     <a class="home-btn" href="../index.html" data-home title="Вернуться ко всем курсам">
-      <svg class="arr" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
-      <svg class="house" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h4.5v-5.5h4V20h4.5V10"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h4.5v-5.5h4V20h4.5V10"/></svg>
       <span>Все курсы</span>
     </a>
-    <span class="tag"><i></i>все модули на месте</span>
+    <span class="status"><i></i>Бип на связи</span>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему" title="Светлая / тёмная тема">
       <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
       <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -105,26 +182,20 @@ footer b{color:var(--ink)}
   </header>
 
   <div class="hero">
-    <div class="mid">
+    <div>
       <h1>Исполнители алгоритмов</h1>
-      <p>
-        Черепаха, Робот, три Python-редактора и HTML-редактор — выбери исполнителя, открой модуль
-        и решай задачи. Каждый модуль живёт на своей странице: нажми на карточку — и мы перейдём.
-      </p>
-      <div class="badges">
-        <span>6 модулей</span>
-        <span>6–11 классы</span>
-        <span>Черепаха · Робот · Python · HTML</span>
-      </div>
+      <p>Черепаха, Робот, три Python-редактора и HTML-редактор — выбери исполнителя, открой модуль и решай задачи. Каждый модуль живёт на своей странице: нажми на карточку — и мы перейдём.</p>
+      <div class="badges"><span>6 модулей</span><span>6–11 классы</span><span>Черепаха · Робот · Python · HTML</span></div>
     </div>
-
-    <div class="mascot robot-m" aria-hidden="true">
-      <svg viewBox="0 0 120 140">
+    <div class="robot-zone">
+      <div class="bubble" aria-live="off"><span id="say"></span><span class="caret"></span></div>
+      <svg class="robot" viewBox="0 0 120 140" aria-hidden="true">
         <line x1="60" y1="8" x2="60" y2="26" stroke="#8a93b8" stroke-width="4"/><circle class="ball" cx="60" cy="8" r="7"/>
-        <g><rect x="6" y="84" width="14" height="38" rx="7" fill="#8a93b8"/></g>
+        <rect x="6" y="84" width="14" height="38" rx="7" fill="#8a93b8"/>
         <g class="armR"><rect x="100" y="84" width="14" height="38" rx="7" fill="#8a93b8"/></g>
-        <rect x="26" y="80" width="68" height="50" rx="12" fill="#c9d0ee"/><rect x="44" y="94" width="32" height="20" rx="6" fill="#4f7df9"/>
-        <rect x="18" y="24" width="84" height="60" rx="18" fill="#dfe4f7" stroke="#8a93b8" stroke-width="3"/>
+        <rect x="26" y="80" width="68" height="50" rx="12" fill="#c9d0ee" stroke="#1d2233" stroke-width="3"/>
+        <rect x="44" y="94" width="32" height="20" rx="6" fill="#ff7a1a"/>
+        <rect x="18" y="24" width="84" height="60" rx="18" fill="#dfe4f7" stroke="#1d2233" stroke-width="3"/>
         <rect x="28" y="36" width="64" height="36" rx="12" fill="#1d2233"/>
         <circle class="eye" cx="46" cy="52" r="8"/><circle class="eye" cx="74" cy="52" r="8"/>
         <rect x="50" y="62" width="20" height="3" rx="1.5" fill="#5ee0ff"/>
@@ -133,215 +204,151 @@ footer b{color:var(--ink)}
   </div>
 
   <section>
-    <h2 class="reveal">Выбери модуль</h2>
+    <h2>Выбери модуль</h2>
     <p class="sub">Карточки отсортированы по классам — от черепахи шестиклассника до HTML-редактора одиннадцатиклассника.</p>
 
     <div class="courses">
       <a class="card c6" href="6.html" data-name="Черепаха — 6 класс">
-  <div class="top"><span class="ic"><svg viewBox="0 0 64 64">
-          <path d="M12 44 C12 28 20 19 32 19 C44 19 52 28 52 44" />
-          <path d="M10 44 H54" />
-          <path d="M32 19 V44 M21 25 L43 41 M43 25 L21 41" />
-          <circle cx="57" cy="40" r="4.5" />
-          <path d="M18 44 l-3 7 M46 44 l3 7" />
-        </svg></span><span class="num">6</span></div>
-  <div class="body"><h3>Черепаха</h3>
-    <div class="topics"><span>вперёд</span><span>назад</span><span>налево</span><span>направо</span></div>
-    <span class="go">Открыть модуль
-          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span></div>
-</a>
+        <div class="top"><h3>Черепаха</h3><span class="grade">6</span></div>
+        <div class="body">
+          <span class="who">🐢 Рисуешь командами</span>
+          <p class="desc"><b>Первые шаги.</b> Двигай Черепаху вперёд, назад, поворачивай — и рисуй фигуры.</p>
+          <div class="topics"><span>вперёд</span><span>назад</span><span>налево</span><span>направо</span></div>
+          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
 
       <a class="card c7" href="7.html" data-name="Робот — 7 класс">
-  <div class="top"><span class="ic"><svg viewBox="0 0 64 64">
-          <rect x="18" y="22" width="28" height="24" rx="7" />
-          <circle cx="27" cy="33" r="2.5" /><circle cx="37" cy="33" r="2.5" />
-          <path d="M28 40h8" />
-          <path d="M32 22v-8M32 14a3 3 0 1 0 .01 0" />
-          <path d="M18 30h-6M46 30h6M24 46v8M40 46v8" />
-        </svg></span><span class="num">7</span></div>
-  <div class="body"><h3>Робот</h3>
-    <div class="topics"><span>клетчатое поле</span><span>стены</span><span>закрась</span></div>
-    <span class="go">Открыть модуль
-          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span></div>
-</a>
+        <div class="top"><h3>Робот</h3><span class="grade">7</span></div>
+        <div class="body">
+          <span class="who">🤖 Ведёшь по полю</span>
+          <p class="desc"><b>Клетчатое поле.</b> Проведи Робота мимо стен и закрась нужные клетки.</p>
+          <div class="topics"><span>клетчатое поле</span><span>стены</span><span>закрась</span></div>
+          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
 
       <a class="card c8" href="8.html" data-name="Python — 8 класс">
-  <div class="top"><span class="ic"><svg viewBox="0 0 64 64">
-          <path d="M24 20 L12 32 L24 44" />
-          <path d="M40 20 L52 32 L40 44" />
-          <path d="M36 16 L28 48" />
-        </svg></span><span class="num">8</span></div>
-  <div class="body"><h3>Python-редактор</h3>
-    <div class="topics"><span>редактор кода</span><span>запуск программ</span></div>
-    <span class="go">Открыть модуль
-          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span></div>
-</a>
+        <div class="top"><h3>Python-редактор</h3><span class="grade">8</span></div>
+        <div class="body">
+          <span class="who">🐍 Пишешь код</span>
+          <p class="desc"><b>Свой редактор.</b> Пиши программы на Python и запускай их прямо на странице.</p>
+          <div class="topics"><span>редактор кода</span><span>запуск программ</span></div>
+          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
 
       <a class="card c9" href="9.html" data-name="Python — 9 класс">
-  <div class="top"><span class="ic"><svg viewBox="0 0 64 64">
-          <path d="M26 18 C21 20 18 25 18 31 V39 H28 V29 H22 C22 25 24 22 28 21" />
-          <path d="M44 18 C39 20 36 25 36 31 V39 H46 V29 H40 C40 25 42 22 46 21" />
-          <path d="M14 50 H50" />
-        </svg></span><span class="num">9</span></div>
-  <div class="body"><h3>Строки</h3>
-    <div class="topics"><span>строки</span><span>методы</span><span>срезы</span></div>
-    <span class="go">Открыть модуль
-          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span></div>
-</a>
+        <div class="top"><h3>Строки</h3><span class="grade">9</span></div>
+        <div class="body">
+          <span class="who">🔤 Работаешь с текстом</span>
+          <p class="desc"><b>Строки в Python.</b> Методы строк, срезы и обработка текста.</p>
+          <div class="topics"><span>строки</span><span>методы</span><span>срезы</span></div>
+          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
 
       <a class="card c10" href="10.html" data-name="Python — 10 класс">
-  <div class="top"><span class="ic"><svg viewBox="0 0 64 64">
-          <path d="M27 16 L21 16 L21 48 L27 48" />
-          <path d="M37 16 L43 16 L43 48 L37 48" />
-          <circle cx="32" cy="25" r="1.8" /><circle cx="32" cy="32" r="1.8" /><circle cx="32" cy="39" r="1.8" />
-        </svg></span><span class="num">10</span></div>
-  <div class="body"><h3>Массивы</h3>
-    <div class="topics"><span>списки</span><span>циклы</span><span>поиск</span></div>
-    <span class="go">Открыть модуль
-          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span></div>
-</a>
+        <div class="top"><h3>Массивы</h3><span class="grade">10</span></div>
+        <div class="body">
+          <span class="who">📚 Хранишь данные</span>
+          <p class="desc"><b>Списки и циклы.</b> Перебор, поиск и обработка наборов значений.</p>
+          <div class="topics"><span>списки</span><span>циклы</span><span>поиск</span></div>
+          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
 
       <a class="card c11" href="11.html" data-name="HTML — 11 класс">
-  <div class="top"><span class="ic"><svg viewBox="0 0 64 64">
-          <rect x="10" y="14" width="44" height="36" rx="6" />
-          <path d="M10 24 H54" />
-          <circle cx="16" cy="19" r="1.2" /><circle cx="21" cy="19" r="1.2" />
-          <path d="M26 31 L20 37 L26 43" />
-          <path d="M38 31 L44 37 L38 43" />
-          <path d="M34 30 L30 44" />
-        </svg></span><span class="num">11</span></div>
-  <div class="body"><h3>HTML-редактор</h3>
-    <div class="topics"><span>теги</span><span>вёрстка</span><span>предпросмотр</span></div>
-    <span class="go">Открыть модуль
-          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span></div>
-</a>
+        <div class="top"><h3>HTML-редактор</h3><span class="grade">11</span></div>
+        <div class="body">
+          <span class="who">🌐 Верстаешь страницы</span>
+          <p class="desc"><b>Теги и вёрстка.</b> Пиши HTML и сразу смотри результат в предпросмотре.</p>
+          <div class="topics"><span>теги</span><span>вёрстка</span><span>предпросмотр</span></div>
+          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+
     </div>
   </section>
 
-  <footer class="reveal">
-    Полигон исполнителей · черепаха, робот, Python и HTML для <b>6–11 классов</b>
-  </footer>
-
+  <footer><b>Бип-бип!</b> Полигон исполнителей: черепаха, робот, Python и HTML для 6–11 классов.</footer>
 </div>
 
-<!-- оверлей запуска -->
 <div class="ov" id="ov" aria-hidden="true">
   <div class="ov-box">
-    <div class="ov-ic" id="ovIc">
-      <svg viewBox="0 0 64 64"><path d="M24 20 L12 32 L24 44 M40 20 L52 32 L40 44" /></svg>
-    </div>
-    <div class="ov-name" id="ovName">—</div>
+    <img src="../favicon.svg" alt="">
+    <div class="ov-name" id="ovName"></div>
     <div class="ov-bar"><span id="ovFill"></span></div>
-    <div class="ov-status" id="ovStatus">Подключаем исполнителя…</div>
+    <div class="ov-status" id="ovStatus">Бип подключается…</div>
   </div>
 </div>
-
-<noscript>
-  <style>.reveal{opacity:1;transform:none}.g{display:none}</style>
-</noscript>
 
 <script>
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* появление блоков */
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-}, { threshold: 0.12 });
-document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+/* речь Бипа */
+const PHRASES = ["Привет! Я Бип!","Какой модуль откроем?","Черепаха, Робот, Python или HTML?","Выбирай карточку ниже!"];
+const sayEl = document.getElementById("say");
+if (reduceMotion) sayEl.textContent = PHRASES[0];
+else {
+  let pi = 0, ci = 0, del = false;
+  (function type() {
+    const p = PHRASES[pi];
+    sayEl.textContent = p.slice(0, ci);
+    let d = del ? 32 : 62;
+    if (!del && ci === p.length) { d = 1900; del = true; }
+    else if (del && ci === 0) { del = false; pi = (pi + 1) % PHRASES.length; d = 420; }
+    else ci += del ? -1 : 1;
+    setTimeout(type, d);
+  })();
+}
 
-/* запуск модуля */
-const ov = document.getElementById("ov");
-const ovIc = document.getElementById("ovIc");
-const ovName = document.getElementById("ovName");
-const ovFill = document.getElementById("ovFill");
-const ovStatus = document.getElementById("ovStatus");
+/* переход на страницу */
+const ov = document.getElementById("ov"), ovName = document.getElementById("ovName"),
+      ovFill = document.getElementById("ovFill"), ovStatus = document.getElementById("ovStatus");
 let launching = false;
-
-document.querySelectorAll(".card").forEach((card) => {
-  card.addEventListener("click", (e) => {
+function launch(el, name, stages) {
+  return e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     if (launching) return;
     launching = true;
-
-    /* иконка модуля в оверлее = иконка карточки */
-    ovIc.innerHTML = "";
-    ovIc.appendChild(card.querySelector(".ic svg").cloneNode(true));
-
-    ov.classList.add("show");
-    ov.setAttribute("aria-hidden", "false");
-    ovName.textContent = card.dataset.name;
-
-    const stages = ["Подключаем исполнителя…", "Загружаем команды…", "Проверяем поле…", "Поехали!"];
+    ov.classList.add("show"); ov.setAttribute("aria-hidden", "false");
+    ovName.textContent = name(el);
     let i = 0;
     (function next() {
       if (i < stages.length) {
         ovStatus.textContent = stages[i];
         ovFill.style.width = ((i + 1) / stages.length) * 100 + "%";
-        i++;
-        setTimeout(next, reduceMotion ? 60 : Math.round(200 / stages.length));
-      } else {
-        setTimeout(() => { location.href = card.getAttribute("href"); }, reduceMotion ? 30 : 50);
-      }
+        i++; setTimeout(next, reduceMotion ? 60 : 50);
+      } else setTimeout(() => { location.href = el.getAttribute("href"); }, reduceMotion ? 30 : 50);
     })();
-  });
-});
+  };
+}
+document.querySelectorAll(".card").forEach(c => c.addEventListener("click",
+  launch(c, el => el.dataset.name, ["Бип подключается…","Загружает команды…","Проверяет поле…","Поехали!"])));
+document.querySelectorAll("[data-home]").forEach(a => a.addEventListener("click",
+  launch(a, () => "Возвращаемся ко всем курсам", ["Бип собирает модули…","Заводит моторчик…","Едем домой!"])));
 
-/* ---------- «Все курсы» с анимацией ---------- */
-document.querySelectorAll("[data-home]").forEach((a) => {
-  a.addEventListener("click", (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    if (launching) return;
-    launching = true;
-
-    ovIc.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h4.5v-5.5h4V20h4.5V10"/></svg>';
-
-    ov.classList.add("show");
-    ov.setAttribute("aria-hidden", "false");
-    ovName.textContent = "Возвращаемся ко всем курсам";
-
-    const stages = ["Собираем модули…", "Заводим моторчик…", "Едем домой!"];
-    let i = 0;
-    (function next() {
-      if (i < stages.length) {
-        ovStatus.textContent = stages[i];
-        ovFill.style.width = ((i + 1) / stages.length) * 100 + "%";
-        i++;
-        setTimeout(next, reduceMotion ? 60 : Math.round(200 / stages.length));
-      } else {
-        setTimeout(() => { location.href = a.getAttribute("href"); }, reduceMotion ? 30 : 50);
-      }
-    })();
-  });
-});
-
-/* ---------- возврат кнопкой «Назад» (страница берётся из кэша браузера) ---------- */
-addEventListener("pageshow", () => {
-  launching = false;
-  ov.classList.remove("show"); ov.setAttribute("aria-hidden", "true");
-  ovFill.style.width = "0"; ovStatus.textContent = "Подключаем исполнителя…";
-});
-
-/* ---------- светлая / тёмная тема ---------- */
+/* светлая / тёмная тема (тот же ключ bip-theme, что и на остальных страницах) */
 (function(){
   const root = document.documentElement, btn = document.getElementById("themeBtn");
   function apply(t){ root.setAttribute("data-theme", t); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#141728" : "#f3f6ff"; }
   apply(root.getAttribute("data-theme") || "light");
   btn.addEventListener("click", () => {
     const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.classList.add("theme-anim"); apply(t);
+    apply(t);
     try { localStorage.setItem("bip-theme", t); } catch (e) {}
-    setTimeout(() => root.classList.remove("theme-anim"), 450);
   });
   addEventListener("storage", e => { if (e.key === "bip-theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue); });
 })();
+
+/* возврат кнопкой «Назад» */
+addEventListener("pageshow", () => {
+  launching = false;
+  ov.classList.remove("show"); ov.setAttribute("aria-hidden", "true");
+  ovFill.style.width = "0"; ovStatus.textContent = "Бип подключается…";
+});
 </script>
 </body>
 </html>
