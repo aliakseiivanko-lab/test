@@ -299,15 +299,40 @@ html[data-mod="11"] .tabs button.on{background:var(--mod);color:var(--ink);box-s
 :root[data-theme="dark"] #task{background:var(--soft);border-color:var(--bd);color:var(--ink)}
 :root[data-theme="dark"] .hp h3,:root[data-theme="dark"] .hp h4{color:var(--acc-ink);border-color:var(--tint)}
 </style>
+<style id="tk-css">
+[hidden]{display:none!important}
+#prog{margin-left:auto;display:flex;align-items:center;padding:0 14px;white-space:nowrap;cursor:default}
+#mb #themeBtn{margin-left:10px}
+#task{flex:none;max-height:46vh;overflow:auto;margin-bottom:10px;background:var(--soft);border:2px solid var(--bd);border-radius:12px;box-shadow:4px 4px 0 var(--sh);padding:8px 12px;line-height:1.5;user-select:text;-webkit-user-select:text}
+#task .th{display:flex;align-items:center;gap:6px;margin-bottom:4px}#task .th b{flex:1}
+#task .th button{padding:0 8px;height:26px}
+#task code,#task pre{font:13px var(--mono);background:var(--paper);border:1px solid var(--tint);border-radius:5px}
+#task code{padding:0 4px}
+#task pre{margin:4px 0 6px;padding:6px 9px;overflow:auto;white-space:pre;tab-size:2}
+.tk-l{font-weight:800;margin-top:6px}.bl{color:#c2410c}
+#tk-m{margin-top:4px;font-size:13px}#tk-m summary{cursor:pointer}
+#tk-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#tk-res{margin-top:6px}#tk-res div{padding:1px 0}
+#tk-res .ok{color:#15803d;font-weight:700}#tk-res .bad{color:#b91c1c}
+:root[data-theme="dark"] #tk-res .ok{color:#4ade80}:root[data-theme="dark"] #tk-res .bad{color:#ff8f8f}
+#tkmenu{position:absolute;top:calc(100% + 4px);left:8px;width:340px;max-width:calc(100vw - 16px);max-height:calc(100vh - 110px);overflow:auto;background:var(--paper);border:2.5px solid var(--bd);border-radius:14px;box-shadow:6px 6px 0 var(--sh);z-index:7;padding:4px}
+.tkc{padding:7px 10px;font-weight:800;cursor:pointer;border-radius:8px}
+.tkc:hover,.tki div:hover{background:var(--hd)}
+.tki div{padding:5px 10px 5px 24px;cursor:pointer;border-radius:8px}
+.tki div.done{color:var(--acc-ink);font-weight:700}.tki div.done::after{content:" ✔"}
+@media (max-width:760px){#task{max-height:30vh}}
+</style>
 </head>
 <body>
 <header>
   <div id="mb">
     <a class="home" href="index.html" title="Выбор модуля">← Выбор модуля</a>
     <span class="ttl">Live Editor</span>
+    <span id="prog" title="Верно решённые задания / вкладки с выбранным заданием">✔ Решено: 0/0</span>
     <button id="themeBtn" type="button" title="Светлая / тёмная тема" aria-label="Переключить тему"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </div>
   <div id="tb">
+    <button id="tkb" title="Выбрать задание">📋 Задания ▾</button>
     <button id="exp" title="Emmet: то же, что Tab">⇥ Emmet</button>
     <label class="btn" id="open" for="file">Открыть</label>
     <input id="fn" value="index.html" aria-label="Имя файла" spellcheck="false" autocapitalize="off">
@@ -316,6 +341,7 @@ html[data-mod="11"] .tabs button.on{background:var(--mod);color:var(--ink);box-s
     <button id="ref" title="Справка: HTML, CSS, JS">Справка</button>
     <button id="gear" aria-label="Настройки" title="Настройки">⚙ Настройки</button>
   </div>
+  <div id="tkmenu" hidden></div>
   <div id="set" hidden>
     <div class="row"><span>Размер текста</span><span class="st"><button id="fm">A−</button><b id="fv">14</b><button id="fp">A+</button></span></div>
     <input type="range" id="fr" min="10" max="28" step="1" aria-label="Размер текста">
@@ -330,6 +356,7 @@ html[data-mod="11"] .tabs button.on{background:var(--mod);color:var(--ink);box-s
 </header>
 <main id="main">
   <section class="ed">
+    <div id="task" hidden><div class="th"><b id="tk-t"></b><button id="tk-x" title="Закрыть задание">✕</button></div><div id="tk-b"></div><details id="tk-m"><summary>💡 Подсказка</summary><div id="tk-hint"></div></details><div id="tk-bar"><button id="tk-chk" title="Ctrl+Enter">✔ Проверить решение</button><button id="tk-ins" hidden>⎘ Вставить код</button><button id="tk-rs" title="Очистить редактор">↺ Сбросить</button></div><div id="tk-res"></div></div>
     <div id="tbar"></div>
     <div class="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="t-html" class="on" placeholder="Введите ! и нажмите Tab" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="HTML"></textarea><div id="sg" hidden></div></div>
     <div class="hint">Введите <kbd>!</kbd> и нажмите <kbd>Tab</kbd> (или ⇥ Emmet) — появится разметка. CSS и JS пишите прямо в тегах <kbd>&lt;style&gt;</kbd> и <kbd>&lt;script&gt;</kbd>. Примеры: <kbd>ul&gt;li*3</kbd>, <kbd>div.box#a</kbd>, <kbd>a[href=#]{Ссылка}</kbd></div>
@@ -353,7 +380,7 @@ var T={html:$('t-html')};
 var cur='html',MARK='\u0001';
 var st={fs:14},ts=0,dref=null,dirty=false,dt;
 var TB=[],act=0,tid=0;
-function mkTab(o){o=o||{};return{id:++tid,name:o.name||'index.html',html:o.html||'',base:o.base||'',sel:0,sc:0,con:[],errs:0,fr:null,seq:0}}
+function mkTab(o){o=o||{};return{task:o.task||null,done:!!o.done,id:++tid,name:o.name||'index.html',html:o.html||'',base:o.base||'',sel:0,sc:0,con:[],errs:0,fr:null,seq:0}}
 /* прогресс живёт 5 минут после закрытия; позже — стартуем с пустого */
 var TTL=5*60*1000,AK='lve3a';
 function alive(){try{localStorage.setItem(AK,Date.now())}catch(e){}}
@@ -449,7 +476,7 @@ async function build(prev,txt,bs){
 }
 var timer;
 function snap(){var t=TB[act];if(!t)return;t.html=T.html.value;t.name=$('fn').value.trim()||t.name;t.base=base;t.sel=T.html.selectionStart;t.sc=T.html.scrollTop}
-function pack(){snap();return{tabs:TB.map(function(t){return{name:t.name,html:t.html,base:t.base}}),act:act,html:TB[act].html,fs:st.fs,ts:ts,alive:Date.now()}}
+function pack(){snap();return{tabs:TB.map(function(t){return{name:t.name,html:t.html,base:t.base,task:t.task,done:t.done}}),act:act,html:TB[act].html,fs:st.fs,ts:ts,alive:Date.now()}}
 function frameOf(t){
   if(!t.fr){var f=document.createElement('iframe');f.title='Результат';f.setAttribute('sandbox','allow-scripts allow-modals allow-forms allow-popups');$('frames').appendChild(f);t.fr=f}
   t.fr.style.display=t===TB[act]?'':'none';return t.fr;
@@ -548,7 +575,7 @@ function loadActive(keep){
   try{T.html.setSelectionRange(t.sel||0,t.sel||0)}catch(e){}
   highlight();
   if(!keep)$('frames').innerHTML='';
-  showFrames();showCon();renderTabs();
+  showFrames();showCon();renderTabs();syncTask();
 }
 function switchTab(i){
   if(i===act||!TB[i])return;
@@ -1841,6 +1868,123 @@ $('save').onclick=async function(){
   try{await navigator.clipboard.writeText(txt);toast('Скачивание недоступно — код скопирован')}
   catch(e){toast('Не удалось сохранить')}
 };
+
+/* ---------- Задания: проверка в скрытой копии страницы ---------- */
+function Tk(n,m,x,s,h,k,w){return{n:n,m:m,x:x,s:s,h:h,k:k,w:w}}
+var CATS=[
+['База: HTML без CSS',[
+Tk('Заголовок и абзац','z','Сделайте заголовок первого уровня с текстом <code>Мой сайт</code> и под ним абзац с любым текстом. Впишите названия тегов на месте <b class="bl">___</b>.','<___>Мой сайт</___>\n<___>Здесь ваш текст</___>','Заголовок первого уровня — <code>h1</code>, абзац — <code>p</code>.',[['Есть h1 с текстом «Мой сайт»',()=>$('h1')&&tx($('h1'))=='Мой сайт'],['Есть непустой абзац p',()=>$('p')&&tx($('p'))!=''],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
+Tk('Два заголовка','','Сделайте заголовок <code>h1</code>, под ним абзац, затем заголовок поменьше <code>h2</code> и ещё один абзац. Тексты любые.','','Заголовок поменьше — <code>h2</code>. Порядок: h1, p, h2, p.',[['Порядок: h1, p, h2, p',()=>$$('h1,h2,p').map(e=>e.tagName).join()=='H1,P,H2,P'],['Все тексты не пустые',()=>$$('h1,h2,p').every(e=>tx(e)!='')]]),
+Tk('Жирный и курсив','z','В абзаце слова «очень важный» должны быть жирными, а слово «обычный» — курсивом. Впишите теги на месте <b class="bl">___</b>.','<p>Сегодня <___>очень важный</___> день, а завтра будет <___>обычный</___>.</p>','Жирный — <code>b</code>, курсив — <code>i</code>. Закрывающий тег такой же, но со слэшем.',[['Есть абзац',()=>$('p')],['«очень важный» — жирным',()=>$$('b,strong').some(e=>tx(e)=='очень важный')],['«обычный» — курсивом',()=>$$('i,em').some(e=>tx(e)=='обычный')]]),
+Tk('Перенос строки и линия','','Сделайте один абзац из двух строк (текст любой). Строки разделите тегом переноса <code>br</code>. После абзаца поставьте горизонтальную линию.','','Перенос строки — <code>&lt;br&gt;</code>, линия — <code>&lt;hr&gt;</code>. Закрывающего тега у них нет.',[['Есть абзац с br внутри',()=>$('p')&&$('p br')],['Есть линия hr после абзаца',()=>$('hr')&&$('p')&&!!($('p').compareDocumentPosition($('hr'))&4)]]),
+Tk('Цветной текст','','Сделайте абзац, в котором одно слово написано красным цветом. Используйте тег <code>font</code> с атрибутом <code>color</code>.','','Пример: <code>&lt;font color="red"&gt;слово&lt;/font&gt;</code>.',[['Есть абзац',()=>$('p')],['Красный текст внутри абзаца',()=>$$('p font').some(f=>{var c=col(f,'color');return tx(f)&&c[0]>180&&c[1]<90&&c[2]<90})]]),
+Tk('Крупный текст','','Сделайте абзац, в котором одно слово написано крупно. Используйте тег <code>font</code> с атрибутом <code>size</code>, например 6.','','Пример: <code>&lt;font size="6"&gt;слово&lt;/font&gt;</code>.',[['Есть абзац',()=>$('p')],['Крупный текст внутри абзаца',()=>$$('p font').some(f=>tx(f)&&px(f,'fontSize')>=24)]]),
+Tk('Выравнивание','','Сделайте заголовок <code>h1</code> по центру страницы, а под ним абзац, прижатый к правому краю. Используйте атрибут <code>align</code>.','','Пример: <code>&lt;h1 align="center"&gt;</code>. Правый край — <code>right</code>.',[['h1 по центру',()=>$('h1')&&/center/.test(css($('h1'),'textAlign'))],['Абзац справа',()=>$('p')&&/right|end/.test(css($('p'),'textAlign'))]]),
+Tk('Два списка','','Сделайте маркированный список из трёх пунктов и нумерованный список из трёх пунктов. Пункты любые.','','Маркированный — <code>ul</code>, нумерованный — <code>ol</code>, пункты — <code>li</code>.',[['ul с тремя пунктами',()=>$$('ul>li').length==3],['ol с тремя пунктами',()=>$$('ol>li').length==3],['Пункты не пустые',()=>$$('li').every(e=>tx(e)!='')]]),
+Tk('Таблица','','Сделайте таблицу с рамкой из двух строк и двух столбцов. Ячейки первой строки — заголовочные (<code>th</code>), второй — обычные (<code>td</code>).','','<code>&lt;table border="1"&gt;</code>. Строка — <code>tr</code>.',[['Есть таблица с рамкой',()=>$('table')&&px($('table'),'borderTopWidth')>0],['В первой строке две ячейки th',()=>$$('tr:first-child th').length==2],['Во второй строке две ячейки td',()=>$$('tr:nth-child(2) td').length==2]]),
+Tk('Страница «Обо мне»','','Соберите маленькую страницу: заголовок <code>h1</code>, абзац, в котором одно слово жирное, список <code>ul</code> из трёх пунктов и горизонтальная линия.','','Всё это уже было в предыдущих заданиях.',[['Есть h1 и абзац',()=>$('h1')&&$('p')],['В тексте есть жирное слово',()=>$('b,strong')],['Список из трёх пунктов',()=>$$('ul>li').length>=3],['Есть линия hr',()=>$('hr')]])
+]],
+['CSS: оформление',[
+Tk('Цвет и выравнивание','z','Сделайте заголовок <code>h1</code> красным и выровняйте его по центру. Впишите значения на месте <b class="bl">___</b>.','<style>\n  h1 { color: ___; text-align: ___; }\n</style>\n<h1>Привет!</h1>','Цвет — <code>red</code>, выравнивание по центру — <code>center</code>.',[['Есть h1',()=>$('h1')],['Цвет красный',()=>{var c=col($('h1'),'color');return c[0]>180&&c[1]<90&&c[2]<90}],['Выровнен по центру',()=>css($('h1'),'textAlign')=='center']]),
+Tk('Размер и курсив','','Абзацу задайте размер шрифта <code>20px</code> и курсив.','','Свойства: <code>font-size</code> и <code>font-style: italic</code>.',[['Есть абзац',()=>$('p')],['Размер 20px',()=>px($('p'),'fontSize')==20],['Курсив',()=>css($('p'),'fontStyle')=='italic']]),
+Tk('Цвет фона','z','Сделайте фон страницы светло-жёлтым, а цвет текста синим. Впишите значения на месте <b class="bl">___</b>.','<style>\n  body { background: ___; color: ___; }\n</style>\n<p>Привет!</p>','Цвета: <code>lightyellow</code> и <code>blue</code>.',[['Есть абзац',()=>$('p')],['Фон светло-жёлтый',()=>{var c=col(document.body,'backgroundColor');return c[3]!==0&&c[0]>200&&c[1]>200&&c[2]<235}],['Текст синий',()=>{var c=col($('p'),'color');return c[2]>150&&c[0]<100&&c[1]<100}]]),
+Tk('Класс','','Сделайте три абзаца. Один или несколько абзацев с классом <code>hot</code> сделайте красными. Остальные должны остаться чёрными.','','Селектор класса пишется с точкой: <code>.hot { color: red; }</code>. В HTML: <code>&lt;p class="hot"&gt;</code>.',[['Не меньше трёх абзацев',()=>$$('p').length>=3],['Есть абзац с классом hot',()=>$('p.hot')],['hot — красные',()=>$$('p.hot').every(e=>{var c=col(e,'color');return c[0]>180&&c[1]<90&&c[2]<90})],['Остальные не красные',()=>$$('p:not(.hot)').length>0&&$$('p:not(.hot)').every(e=>{var c=col(e,'color');return !(c[0]>180&&c[1]<90&&c[2]<90)})]]),
+Tk('Блок с рамкой','','Сделайте блок <code>div</code> с идентификатором <code>box</code>: ширина <code>300px</code>, сплошная рамка толщиной 2px и внутренний отступ 10px.','','Селектор по id пишется с решёткой: <code>#box { … }</code>. Свойства: <code>width</code>, <code>border</code>, <code>padding</code>.',[['Есть div#box с текстом',()=>$('div#box')&&tx($('#box'))!=''],['Ширина 300px',()=>px($('#box'),'width')==300],['Сплошная рамка от 2px',()=>px($('#box'),'borderTopWidth')>=2&&css($('#box'),'borderTopStyle')=='solid'],['padding 10px и больше',()=>px($('#box'),'paddingTop')>=10]]),
+Tk('Цветная кнопка','','Сделайте кнопку <code>button</code> с синим фоном и белым текстом.','','Свойства: <code>background</code> и <code>color</code>.',[['Есть кнопка',()=>$('button')],['Фон синий',()=>{var c=col($('button'),'backgroundColor');return c[2]>150&&c[0]<100}],['Текст белый',()=>{var c=col($('button'),'color');return c[0]>230&&c[1]>230&&c[2]>230}]]),
+Tk('Оформление ссылки','','Сделайте ссылку <code>a</code> зелёного цвета без подчёркивания.','','Свойства: <code>color</code> и <code>text-decoration: none</code>.',[['Есть ссылка с href',()=>$('a[href]')],['Цвет зелёный',()=>{var c=col($('a'),'color');return c[1]>c[0]+40&&c[1]>c[2]+40}],['Без подчёркивания',()=>!/underline/.test(css($('a'),'textDecorationLine'))]]),
+Tk('Наведение на кнопку','','Сделайте кнопку <code>button</code>. При наведении курсора её фон должен меняться.','','Правило с псевдоклассом: <code>button:hover { background: … }</code>.',[['Есть кнопка',()=>$('button')],['Есть правило button:hover с фоном',()=>hv('button','backgroundColor')||hv('button','background')]]),
+Tk('Карточка','','Оформите блок <code>.card</code>: цветной фон, внутренний отступ от 16px и скругление углов от 8px.','','Свойства: <code>background</code>, <code>padding</code>, <code>border-radius</code>.',[['Есть .card с текстом',()=>$('.card')&&tx($('.card'))!=''],['Фон задан',()=>col($('.card'),'backgroundColor')[3]!==0],['padding от 16px',()=>px($('.card'),'paddingTop')>=16],['Скругление от 8px',()=>px($('.card'),'borderTopLeftRadius')>=8]]),
+Tk('Шапка и подвал','','Сделайте блоки <code>header</code> и <code>footer</code> с любым текстом. У шапки тёмный фон и белый текст, а текст в обоих блоках стоит по центру.','','Свойства: <code>background</code>, <code>color</code>, <code>text-align</code>. Селекторы: <code>header</code> и <code>footer</code>.',[['Есть header и footer',()=>$('header')&&$('footer')],['Шапка: тёмный фон',()=>{var c=col($('header'),'backgroundColor');return c[3]!==0&&c[0]+c[1]+c[2]<300}],['Шапка: белый текст',()=>{var c=col($('header'),'color');return c[0]+c[1]+c[2]>650}],['Текст по центру в обоих блоках',()=>css($('header'),'textAlign')=='center'&&css($('footer'),'textAlign')=='center']])
+]],
+['Картинки и ссылки',[
+Tk('Картинка','z','Вставьте картинку из файла <code>photo.jpg</code> с альтернативным текстом. Впишите названия атрибутов на месте <b class="bl">___</b>.','<img ___="photo.jpg" ___="Моё фото">','Адрес файла — <code>src</code>, альтернативный текст — <code>alt</code>.',[['Есть img с адресом',()=>$('img')&&!!$('img').getAttribute('src')],['Есть непустой alt',()=>$('img')&&!!$('img').getAttribute('alt')]]),
+Tk('Ширина картинки','','Вставьте картинку (адрес любой, например <code>cat.jpg</code>) с alt-текстом. Задайте ей ширину <code>200</code> атрибутом.','','Атрибут <code>width</code> задаётся без единиц измерения.',[['Есть img с src и alt',()=>$('img')&&$('img').getAttribute('src')&&$('img').getAttribute('alt')],['width равен 200',()=>$('img')&&$('img').getAttribute('width')=='200']]),
+Tk('Картинка с подписью','','Оформите картинку с подписью: внутри тега <code>figure</code> поместите <code>img</code> (с alt) и подпись <code>figcaption</code>.','','Структура: <code>figure</code> → <code>img</code> и <code>figcaption</code>.',[['Есть figure с img внутри',()=>$('figure img')],['У картинки есть alt',()=>$('figure img')&&$('figure img').getAttribute('alt')],['Есть непустая подпись figcaption',()=>$('figure figcaption')&&tx($('figure figcaption'))!='']]),
+Tk('Первая ссылка','z','Сделайте ссылку с текстом «Мой сайт», ведущую на <code>https://example.com</code>. Впишите название атрибута на месте <b class="bl">___</b>.','<a ___="https://example.com">Мой сайт</a>','Адрес ссылки задаёт атрибут <code>href</code>.',[['Есть ссылка a',()=>$('a')],['Адрес ведёт на example.com',()=>$('a')&&/^https?:\/\/(www\.)?example\.com/.test($('a').getAttribute('href')||'')],['Текст «Мой сайт»',()=>$('a')&&tx($('a'))=='Мой сайт']]),
+Tk('Новая вкладка','','Сделайте ссылку «Википедия» на <code>https://wikipedia.org</code>, которая открывается в новой вкладке.','','Атрибут <code>target="_blank"</code>.',[['Есть ссылка с текстом «Википедия»',()=>$$('a').some(a=>tx(a)=='Википедия')],['Адрес содержит wikipedia.org',()=>$$('a').some(a=>/wikipedia\.org/.test(a.getAttribute('href')||''))],['Открывается в новой вкладке',()=>$$('a').some(a=>a.getAttribute('target')=='_blank'&&/wikipedia\.org/.test(a.getAttribute('href')||''))]]),
+Tk('Картинка-ссылка','','Сделайте картинку, при нажатии на которую открывается <code>https://example.com</code>. У картинки должен быть alt-текст.','','Тег <code>img</code> нужно положить внутрь тега <code>a</code>.',[['Есть img внутри a',()=>$('a img')],['Ссылка ведёт на example.com',()=>$('a img')&&/example\.com/.test($('a img').closest('a').getAttribute('href')||'')],['У картинки есть alt',()=>$('a img')&&$('a img').getAttribute('alt')]]),
+Tk('Страница и почта','','Сделайте две ссылки с текстом: на страницу своего сайта <code>about.html</code> и на электронную почту.','','Почта: <code>href="mailto:name@example.com"</code>. Для страницы достаточно имени файла.',[['Ссылка на about.html',()=>$$('a').some(a=>a.getAttribute('href')=='about.html')],['Ссылка mailto:',()=>$$('a').some(a=>/^mailto:.+@.+/.test(a.getAttribute('href')||''))],['У ссылок есть текст',()=>$$('a').every(a=>tx(a)!='')]]),
+Tk('Ссылка вниз','','Сделайте ссылку «Вниз» в начале страницы, которая переходит к заголовку <code>h2</code> с идентификатором <code>down</code>. Под заголовком — абзац.','','У заголовка: <code>&lt;h2 id="down"&gt;</code>. Ссылка: <code>&lt;a href="#down"&gt;</code>.',[['Есть h2#down',()=>$('h2#down')],['Есть ссылка #down',()=>$('a[href="#down"]')&&tx($('a[href="#down"]'))!=''],['Ссылка стоит выше заголовка',()=>$('a[href="#down"]')&&$('h2#down')&&!!($('a[href="#down"]').compareDocumentPosition($('h2#down'))&4)]]),
+Tk('Звук и видео','','Добавьте на страницу аудиоплеер и видеоплеер с кнопками управления. Файлы: <code>song.mp3</code> и <code>clip.mp4</code>.','','Теги <code>audio</code> и <code>video</code>, атрибут <code>controls</code>. Файл — через <code>src</code>.',[['Есть audio с controls и файлом',()=>$('audio[controls]')&&($('audio').getAttribute('src')||$('audio source[src]'))],['Есть video с controls и файлом',()=>$('video[controls]')&&($('video').getAttribute('src')||$('video source[src]'))]]),
+Tk('Мини-галерея','','Сделайте заголовок <code>h1</code> и две картинки с alt-текстом. Каждая картинка — ссылка на свой файл (например <code>1.jpg</code> и <code>2.jpg</code>).','','Каждая картинка: <code>&lt;a href="1.jpg"&gt;&lt;img src="1.jpg" alt="…"&gt;&lt;/a&gt;</code>.',[['Есть h1',()=>$('h1')&&tx($('h1'))!=''],['Две картинки-ссылки',()=>$$('a[href] img').length>=2],['У всех картинок есть alt',()=>$$('img').every(i=>i.getAttribute('alt'))]])
+]]
+];
+var TASKS={},TK=null,cid=0;
+CATS.forEach(function(c,ci){c[1].forEach(function(t,i){t.id=(ci+1)+'.'+(i+1);t.cat=c[0];t.num=i+1;TASKS[t.id]=t})});
+/* помощники, доступные проверкам внутри страницы ученика */
+var HP='(function(){var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},css=function(e,p){return e?getComputedStyle(e)[p]:""},px=function(e,p){return parseFloat(css(e,p))||0},col=function(e,p){return(css(e,p).match(/[\\d.]+/g)||[]).map(Number)},tx=function(e){return e?e.textContent.trim():""},wait=function(n){return new Promise(function(r){setTimeout(r,n||30)})},click=function(e){if(e)e.click()},type=function(e,v){if(e){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}},RL=function(){var o=[];[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function f(r){if(r.selectorText)o.push(r);if(r.cssRules&&r.type!==7)[].forEach.call(r.cssRules,f)})}catch(e){}});return o},hv=function(sel,p){return RL().some(function(r){return r.selectorText&&/:hover/.test(r.selectorText)&&r.selectorText.indexOf(sel)>-1&&r.style[p]})};';
+function harness(id,fns){return '<script id="__h">'+HP+'var K=['+fns+'],ID='+id+';var go=async function(){if(go.d)return;go.d=1;await wait(80);var R=[];for(var i=0;i<K.length;i++){try{R.push(!!(await K[i]()))}catch(e){R.push(false)}}parent.postMessage({__t:ID,r:R},"*")};addEventListener("load",go);if(document.readyState==="complete")go()})()<\/script>'}
+function buildMenu(){
+  var m=$('tkmenu');m.innerHTML='';
+  CATS.forEach(function(c){
+    var h=document.createElement('div'),b=document.createElement('div');
+    h.className='tkc';h.textContent=c[0];b.className='tki';b.hidden=true;
+    c[1].forEach(function(t){
+      var d=document.createElement('div');d.dataset.id=t.id;
+      d.textContent=t.num+'. '+t.n+(t.m=='o'?' · пример':t.m=='z'?' · заготовка':'');
+      d.onclick=function(){m.hidden=true;selectTask(t.id)};b.appendChild(d);
+    });
+    h.onclick=function(){var was=b.hidden;[].forEach.call(m.querySelectorAll('.tki'),function(x){x.hidden=true});b.hidden=!was};
+    m.appendChild(h);m.appendChild(b);
+  });
+}
+function markDone(){[].forEach.call($('tkmenu').querySelectorAll('.tki div'),function(d){d.className=TB.some(function(t){return t.task===d.dataset.id&&t.done})?'done':''})}
+function updProg(){
+  var tot=0,ok=0;TB.forEach(function(t){if(t.task){tot++;if(t.done)ok++}});
+  $('prog').textContent='✔ Решено: '+ok+'/'+tot;
+}
+function syncTask(){
+  var t=TB[act],tk=t&&t.task&&TASKS[t.task];TK=tk||null;
+  if(!tk){$('task').hidden=true;updProg();return}
+  $('task').hidden=false;$('tk-t').textContent='Задание '+tk.num+' — '+tk.n;
+  var b=tk.x;
+  if(tk.s&&tk.m)b+='<div class="tk-l">'+(tk.m=='o'?'Похожий пример (это не ответ)':'Заготовка')+'</div><pre>'+esc(tk.s).replace(/___/g,'<b class="bl">___</b>')+'</pre>';
+  $('tk-b').innerHTML=b;$('tk-hint').innerHTML=tk.h;$('tk-m').open=false;$('tk-ins').hidden=!tk.s;
+  $('tk-ins').textContent=tk.m=='o'?'⎘ Вставить пример':'⎘ Вставить заготовку';
+  $('tk-res').innerHTML=t.done?'<div class="ok">✔ Задание выполнено</div>':'';
+  updProg();
+}
+function selectTask(id){var t=TB[act];if(t.task!==id)t.done=false;t.task=id;persist();syncTask();toast('Задание '+TASKS[id].cat+' · '+TASKS[id].num)}
+async function check(){
+  var tk=TK;if(!tk){toast('Сначала выберите задание в меню «Задания»');return}
+  var t=TB[act];snap();
+  if(!t.html.trim()){$('tk-res').innerHTML='<div class="bad">Редактор пуст — напишите решение.</div>';return}
+  var id=++cid,html=await build(false,t.html,t.base),
+      fns=tk.k.map(function(c){return String(c[1])}).join(','),
+      fr=document.createElement('iframe');
+  fr.setAttribute('sandbox','allow-scripts');
+  fr.style.cssText='position:fixed;left:-9999px;top:0;height:600px;border:0;width:'+(tk.w||800)+'px';
+  $('tk-chk').disabled=true;$('tk-res').textContent='Проверка…';
+  var r=await new Promise(function(ok){
+    var to=setTimeout(function(){fin(null)},4000);
+    function on(e){if(e.source===fr.contentWindow&&e.data&&e.data.__t===id)fin(e.data.r)}
+    function fin(v){clearTimeout(to);removeEventListener('message',on);fr.remove();ok(v)}
+    addEventListener('message',on);document.body.appendChild(fr);fr.srcdoc=html+'\n'+harness(id,fns);
+  });
+  $('tk-chk').disabled=false;
+  if(!r){$('tk-res').innerHTML='<div class="bad">Не удалось проверить страницу. Убедитесь, что все теги и комментарии закрыты, а в скрипте нет бесконечного цикла.</div>';return}
+  var n=r.filter(Boolean).length,h='';
+  tk.k.forEach(function(c,i){h+='<div class="'+(r[i]?'ok':'bad')+'">'+(r[i]?'✔ ':'✘ ')+esc(c[0])+'</div>'});
+  if(n===tk.k.length){t.done=true;h='<div class="ok">✔ Задание выполнено!</div>'+h;toast('Задание выполнено!')}
+  else{t.done=false;h='<div class="bad">Пройдено проверок: '+n+' из '+tk.k.length+'</div>'+h}
+  $('tk-res').innerHTML=h;updProg();persist();
+}
+$('tk-chk').onclick=check;
+$('tk-x').onclick=function(){var t=TB[act];t.task=null;t.done=false;persist();syncTask()};
+$('tk-ins').onclick=function(){
+  if(!TK||!TK.s)return;
+  if(T.html.value.trim()&&!confirm('Заменить код в редакторе?'))return;
+  T.html.value=TK.s;changed();T.html.focus();
+};
+$('tk-rs').onclick=function(){
+  if(!confirm('Очистить редактор и результат проверки?'))return;
+  T.html.value='';TB[act].done=false;changed();$('tk-res').innerHTML='';updProg();
+};
+$('tkb').onclick=function(e){e.stopPropagation();var m=$('tkmenu');m.hidden=!m.hidden;if(!m.hidden)markDone();$('set').hidden=true};
+$('gear').addEventListener('click',function(){$('tkmenu').hidden=true});
+document.addEventListener('click',function(e){var m=$('tkmenu');if(!m.hidden&&!m.contains(e.target))m.hidden=true});
+document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();check()}});
+buildMenu();syncTask();
 base=TB[act].base;renderTabs();showFrames();applyFs();highlight();showCon();runAll();
 })();
 </script>
