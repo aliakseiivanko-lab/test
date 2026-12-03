@@ -739,9 +739,16 @@ function show(){const s=STEPS[step];MAP=s.cv||null;lastWorld=null;saveState();pe
  const ed=$('#ed');
  const dk=LV+':'+step;
  if(DR[dk])ed.value=DR[dk];
- ed.oninput=()=>{DR[dk]=ed.value;touch();grow()};
+ ed.oninput=()=>{DR[dk]=ed.value;touch();grow();fitPh()};
  const grow=()=>{ed.style.height='auto';const b=ed.offsetHeight-ed.clientHeight;ed.style.height=Math.max(110,ed.scrollHeight+b)+'px'};
- grow();
+ const fitPh=()=>{if(!ed.isConnected||ed.value||!ed.placeholder)return;
+  const cs=getComputedStyle(ed),m=document.createElement('div');
+  m.textContent=ed.placeholder;
+  m.style.cssText=`position:absolute;left:-9999px;top:0;visibility:hidden;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;width:${ed.clientWidth}px;font-family:${cs.fontFamily};font-size:${cs.fontSize};line-height:${cs.lineHeight};padding:${cs.padding};border:${cs.borderWidth} solid transparent`;
+  document.body.appendChild(m);const h=m.offsetHeight;m.remove();
+  ed.style.height=Math.max(110,h)+'px'};
+ grow();fitPh();
+ if(show._rs)removeEventListener('resize',show._rs);show._rs=fitPh;addEventListener('resize',fitPh);
  if(s.cv)$('#field').innerHTML=tHTML(newTurtle(),TG(s));
  if(passed[step]&&DR[dk]){ed.readOnly=true;const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');try{const o=run(ed.value,s.inp||[]);$('#con').innerHTML=`<pre>${outText(o,s)}</pre>`}catch(e){}if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s))}
  const keysBox=p.querySelector('.keys');

@@ -577,10 +577,10 @@ const L1=[
 Стена — тёмная клетка. Сквозь неё пройти нельзя: я скажу «Стена!» и остановлюсь.
 
 **Смотрим пример**
-Я стою в левом верхнем углу. Сделаю два шага вправо и остановлюсь прямо перед стеной.`,
- code:`move_right()\nmove_right()`,
+Я стою в левом верхнем углу. Сделаю два шага вправо, остановлюсь перед стеной и спущусь вниз.`,
+ code:`move_right()\nmove_right()\nmove_down()`,
  map:["#####","#R..#","#...#","#...#","#####"],
- notes:[["move_right()","шаг вправо"],["два шага","робот у стены"],["стена","дальше хода нет — сквозь стену не пройти"]]},
+ notes:[["move_right()","шаг вправо"],["два шага","робот у стены"],["стена","дальше хода нет — сквозь стену не пройти"],["move_down()","после упора в стену — шаг вниз"]]},
 {task:`**Дойди до чёрного квадрата**
 
 1. Делай шаги вправо командой move_right().
@@ -691,10 +691,10 @@ const L3=[
 Именно они говорят циклу ~while~, когда пора остановиться.
 
 **Смотрим пример**
-Робот поднимается, пока не упрётся в верхнюю стену.`,
- code:`while not wall_up():\n    move_up()`,
- map:["#####","#...#","#...#","#R..#","#####"],
- notes:[["while","повторяй, пока условие истинно"],["not wall_up()","пока сверху нет стены"],["стена","условие стало ложным — цикл закончился"]]},
+Робот идёт вправо, пока не упрётся в правую стену.`,
+ code:`while not wall_right():\n    move_right()`,
+ map:["#######","#R....#","#.....#","#######"],
+ notes:[["while","повторяй, пока условие истинно"],["not wall_right()","пока справа нет стены"],["стена","условие стало ложным — цикл закончился"]]},
 {task:`**Поднимись до стены**
 
 1. Робот внизу.
@@ -787,35 +787,35 @@ const L4=[
 
 1. Сделай два шага вправо.
 2. На каждой клетке: если она пустая — закрась её.
-3. Клетку F пропусти: она уже закрашена.`,
+3. Клетку F пропусти: она уже закрашена.\n\n**Важно:** нужны ~if~ и ~cell_is_filled()~ — без них ответ не засчитаю.`,
  say:`Красить нужно только пустые клетки. Уже закрашенную пропусти.`,
  map:["######","#RF*.#","#....#","######"],
  ph:`for i in range(...):\n    move_right()\n    if ...:\n        ...`,
  hint:`В цикле move_right(), потом if not cell_is_filled(): fill_cell().`,
  sol:`for i in range(2):\n    move_right()\n    if not cell_is_filled():\n        fill_cell()`,
- check:(c,r)=>{if(!/\bif\b/.test(c))return'Нужно условие if.';if(!/cell_is_filled/.test(c))return'Проверь клетку: cell_is_filled().';r([]);const w=lastWorld;return w.filled.has('3,1')?null:'Закрась пустую клетку с зелёным квадратом, а уже закрашенную F пропусти.'}},
+ check:(c,r)=>{if(!/\bif\b/.test(c))return'Без if ответ не приму: проверяй клетку через if.';if(!/cell_is_filled/.test(c))return'Проверь клетку: cell_is_filled().';r([]);const w=lastWorld;return w.filled.has('3,1')?null:'Закрась пустую клетку с зелёным квадратом, а уже закрашенную F пропусти.'}},
 {task:`**Стена справа**
 
 1. Если справа стена — шагни вниз.
 2. Иначе шагни вправо.
-3. Используй if и else.`,
+3. Используй if и else.\n\n**Важно:** нужны обе ветки — ~if~ и ~else~. Без них ответ не засчитаю.`,
  say:`Смотри на стену и выбирай дорогу. Чёрный квадрат — внизу.`,
  map:["#####","#R#.#","#B..#","#####"],
  ph:`if wall_right():\n    ...\nelse:\n    ...`,
  hint:`Условие wall_right(). Тогда move_down(), иначе move_right().`,
  sol:`if wall_right():\n    move_down()\nelse:\n    move_right()`,
- check:(c,r)=>{if(!/\bif\b/.test(c))return'Нужно условие if.';if(!/\belse\b/.test(c))return'Добавь ветку else.';r([]);const w=lastWorld;return at(w,1,2)?null:'Справа стена — значит идём вниз на одну клетку.'}},
+ check:(c,r)=>{if(!/\bif\b/.test(c))return'Без if ответ не приму: нужна проверка стены.';if(!/\belse\b/.test(c))return'Без else ответ не приму: добавь ветку else.';r([]);const w=lastWorld;return at(w,1,2)?null:'Справа стена — значит идём вниз на одну клетку.'}},
 {task:`**Крась только пустые клетки**
 
 1. Иди вправо до стены.
 2. На каждой клетке: если она пустая — закрась.
-3. Используй while и if.`,
+3. Используй while и if.\n\n**Важно:** нужны и ~while~, и ~if~ — без них ответ не засчитаю.`,
  say:`Проверяй каждую клетку на пути. Уже закрашенные пропускай.`,
  map:["#######","#RF.F.#","#.....#","#######"],
  ph:`while not wall_right():\n    move_right()\n    if ...:\n        ...`,
  hint:`Внутри цикла шаг, потом if not cell_is_filled(): fill_cell().`,
  sol:`while not wall_right():\n    move_right()\n    if not cell_is_filled():\n        fill_cell()`,
- check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Нужен цикл while.';if(!/\bif\b/.test(c))return'Внутри цикла нужно условие if.';r([]);const w=lastWorld;return w.filled.has('3,1')&&w.filled.has('5,1')?null:'Закрась пустые клетки (3,1) и (5,1), а закрашенные пропусти.'}},
+ check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Без while ответ не приму: иди циклом до стены.';if(!/\bif\b/.test(c))return'Без if внутри цикла ответ не приму.';r([]);const w=lastWorld;return w.filled.has('3,1')&&w.filled.has('5,1')?null:'Закрась пустые клетки (3,1) и (5,1), а закрашенные пропусти.'}},
 {end:1}
 ];
 const L5=[
@@ -828,14 +828,14 @@ const L5=[
 3. Следи за условиями wall_....
 
 Сначала посмотри пример: робот красит пустые клетки по пути.`,
- code:`while not wall_right():\n    move_right()\n    if not cell_is_filled():\n        fill_cell()`,
+ code:`while not wall_right():\n    if not cell_is_filled():\n        fill_cell()\n    move_right()\nif not cell_is_filled():\n    fill_cell()`,
  map:["#######","#R.F..#","#.#####","#.....#","#######"],
- notes:[["while","идём, пока справа проход"],["if","красим только пустые клетки"]]},
+ notes:[["while","идём, пока справа проход"],["if","красим только пустые клетки"],["fill_cell() после цикла","последняя клетка у стены"]]},
 {task:`**Проведи робота к цели**
 
 1. Робот в левом верхнем углу.
 2. Дойди до чёрного квадрата в правом нижнем углу.
-3. Проходи только по свободным клеткам.`,
+3. Проходи только по свободным клеткам.\n\n**Важно:** двигайся циклами ~while~ — без них ответ не засчитаю.`,
  say:`Лабиринт. Иди по коридорам до чёрного квадрата. Красить не нужно.`,
  map:["#######","#R....#","#####.#","#.....#","#.#####","#....B#","#######"],
  ph:`while not wall_right():\n    move_right()\n...`,
@@ -846,13 +846,13 @@ const L5=[
 
 1. Иди вправо до стены.
 2. На каждой клетке проверяй: если сверху стена — закрась её.
-3. Остальные клетки не трогай.`,
+3. Остальные клетки не трогай.\n\n**Важно:** нужны ~while~ и ~if~ — без них ответ не засчитаю.`,
  say:`Стена над клеткой — сигнал красить. Проверяй каждую клетку на пути.`,
  map:["#.#.#.#.","#R*.*.*#","########"],
  ph:`while not wall_right():\n    move_right()\n    if ...:\n        ...`,
  hint:`Внутри цикла шаг, потом if wall_up(): fill_cell().`,
  sol:`while not wall_right():\n    move_right()\n    if wall_up():\n        fill_cell()`,
- check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Нужен цикл while.';if(!/\bif\b/.test(c))return'Внутри цикла нужно условие if.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась только клетки, над которыми стена.'}},
+ check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Без while ответ не приму: иди циклом до стены.';if(!/\bif\b/.test(c))return'Без if внутри цикла ответ не приму.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась только клетки, над которыми стена.'}},
 {task:`**Собери все зелёные квадраты**
 
 1. Пройди по коридорам и закрась все три зелёных квадрата.
@@ -1022,9 +1022,16 @@ function show(){const s=STEPS[step];MAP=s.map||null;lastWorld=null;saveState();p
  const ed=$('#ed');
  const dk=LV+':'+step;
  if(DR[dk])ed.value=DR[dk];
- ed.oninput=()=>{DR[dk]=ed.value;touch();grow()};
+ ed.oninput=()=>{DR[dk]=ed.value;touch();grow();fitPh()};
  const grow=()=>{ed.style.height='auto';const b=ed.offsetHeight-ed.clientHeight;ed.style.height=Math.max(110,ed.scrollHeight+b)+'px'};
- grow();
+ const fitPh=()=>{if(!ed.isConnected||ed.value||!ed.placeholder)return;
+  const cs=getComputedStyle(ed),m=document.createElement('div');
+  m.textContent=ed.placeholder;
+  m.style.cssText=`position:absolute;left:-9999px;top:0;visibility:hidden;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;width:${ed.clientWidth}px;font-family:${cs.fontFamily};font-size:${cs.fontSize};line-height:${cs.lineHeight};padding:${cs.padding};border:${cs.borderWidth} solid transparent`;
+  document.body.appendChild(m);const h=m.offsetHeight;m.remove();
+  ed.style.height=Math.max(110,h)+'px'};
+ grow();fitPh();
+ if(show._rs)removeEventListener('resize',show._rs);show._rs=fitPh;addEventListener('resize',fitPh);
  if(s.map)$('#field').innerHTML=fieldHTML(makeWorld(s.map));
  if(passed[step]&&DR[dk]){ed.readOnly=true;const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');try{const o=run(ed.value,s.inp||[]);$('#con').innerHTML=`<pre>${outText(o,s)}</pre>`}catch(e){}if(s.map&&lastWorld)$('#field').innerHTML=fieldHTML(lastWorld)}
  const keysBox=p.querySelector('.keys');
