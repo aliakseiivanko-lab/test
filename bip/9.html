@@ -165,6 +165,90 @@ textarea:focus{border-color:var(--accent);outline:0}
 .row{display:grid;gap:10px;margin-top:12px}
 .stars{font-size:44px;text-align:center;margin:8px 0}
 </style>
+<style id="bip-theme-css">
+/* Школа робота Бипа — общая тема: тетрадь в клетку + наклейки. Подключается ПОСЛЕДНЕЙ, перекрывая старые стили. */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@500;700&display=swap");
+:root{
+  --bg:#f3f6ff; --card:#fff; --text:#1d2233; --muted:#4b5275; --line:#c9d3f2;
+  --edge:#1d2233; --grid:#d9e2fa; --accent:#ff7a1a; --accent2:#ffb347; --accent-t:#1d2233;
+  --glow:#ffe3c2; --display:"Unbounded","Arial Rounded MT Bold",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#141728; --card:#1d2140; --text:#eef0fa; --muted:#a9aed0; --line:#363c63;
+  --edge:#d5daf5; --grid:#1f2441; --glow:#3a3320;
+}
+body{
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+body:has(.wrap)::before,.g{display:none}
+.reveal{opacity:1!important;transform:none!important;transition:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* шрифты */
+h1,h2,h3,header b,.card .num,.tcard .num,.big b,.ov-name{font-family:var(--display)!important;letter-spacing:-.01em}
+header b{font-size:1rem}
+.hero h1,.title{font-size:clamp(1.7rem,4.4vw,2.8rem);line-height:1.15}
+.hero h1 em,.title em{color:inherit;text-shadow:none}
+h2{font-size:clamp(1.2rem,3vw,1.7rem)}
+.card h3,.tcard h3{font-size:.98rem}
+
+/* шапка */
+.logo{background:var(--accent);border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge)}
+.logo svg{stroke:#1d2233}.logo svg .dot,.logo .dot{fill:#1d2233}
+.theme-btn,.home-btn{background:var(--card);color:var(--text);border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge)}
+.theme-btn:hover,.home-btn:hover,.home-btn:focus-visible{border-color:var(--edge);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.home-btn svg{stroke:var(--text)}
+
+/* бейджи и теги */
+.badges span,.chip{background:var(--card);border:2px solid var(--edge);border-radius:10px}
+.chip.on{background:var(--accent2);color:#1d2233}
+.topics span{border:2px solid var(--line);border-radius:8px;background:transparent}
+
+/* реплика Бипа */
+.robot-zone .bubble{border:2.5px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge)}
+.robot-zone .bubble::before{border-top-color:var(--edge)}
+.scene .bubble{box-shadow:4px 4px 0 var(--edge)}
+
+/* карточки курсов и тестов */
+.card,.tcard{
+  --sh:var(--edge);overflow:hidden;
+  background:color-mix(in srgb,var(--ac,var(--accent)) 12%,var(--card));
+  border:2.5px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--sh);
+}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .tcard{--sh:var(--ac,var(--accent));background:color-mix(in srgb,var(--ac,var(--accent)) 16%,var(--card))}
+.card:hover,.card:focus-visible,.tcard:hover,.tcard:focus-visible{border-color:var(--edge);transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--sh)}
+.card:active,.tcard:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--sh)}
+.card .num,.tcard .num{background:color-mix(in srgb,var(--ac,var(--accent)) 55%,#fff);color:#1d2233;border:2.5px solid #1d2233;border-radius:12px;box-shadow:none;font-size:.95rem}
+.card .who,.tcard .who{color:var(--text);background:color-mix(in srgb,var(--ac,var(--accent)) 35%,var(--card));border-radius:8px}
+.go,.tcard .go{background:var(--edge);color:var(--bg);border-radius:12px;box-shadow:none}
+.go svg{stroke:currentColor}
+.card:hover .go,.tcard:hover .go{transform:none;box-shadow:none}
+
+/* блоки, вопросы, меню уроков */
+.how>div,.q,.result,.cat,.res{background:var(--card);border:2.5px solid var(--edge);border-radius:16px;box-shadow:4px 4px 0 var(--edge)}
+.cat:not(.locked):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--edge)}
+.how i{background:var(--accent2);border:2px solid var(--edge)}.how i svg{stroke:#1d2233}
+.opt:has(input:checked){border-color:var(--edge)}
+
+/* кнопки */
+.btn,.send .btn{background:var(--accent);color:var(--accent-t);border:2.5px solid var(--edge);border-radius:14px;box-shadow:4px 4px 0 var(--edge)}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--edge)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
+.btn.good{background:var(--good);color:#1d2233}
+.btn.sec{background:var(--card);color:var(--text)}
+.navbtn{background:var(--accent);color:var(--accent-t);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.navbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+textarea,input[type=text],select{border:2px solid var(--edge);border-radius:12px}
+
+/* прогресс, код, подвал */
+.pbar,.meter div,.ov-bar{border:2px solid var(--edge);border-radius:999px;overflow:hidden}
+.ov-bar{height:14px;background:var(--card)}.ov-bar span{background:var(--accent)}
+pre{border:2.5px solid var(--edge);border-radius:12px}
+footer{border-top:2.5px solid var(--edge);text-align:left}
+.ov{background:color-mix(in srgb,var(--bg) 96%,transparent)}
+</style>
 </head>
 <body>
 <main>
@@ -522,7 +606,6 @@ function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';moo
  const dk=LV+':'+step;
  if(DR[dk])ed.value=DR[dk];
  ed.oninput=()=>{DR[dk]=ed.value;touch()};
- ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=ed.selectionStart;ed.setRangeText('    ',a,ed.selectionEnd,'end');DR[dk]=ed.value;touch()}});
  p.querySelector('.keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const a=ed.selectionStart;
   ed.setRangeText(k,a,ed.selectionEnd,'end');if(k.length>1&&/[)"]$/.test(k))ed.setSelectionRange(a+k.length-1,a+k.length-1);ed.focus()};
  $('#go').onclick=()=>{if($('#go').dataset.ok){step++;show();return}
