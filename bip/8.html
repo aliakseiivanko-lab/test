@@ -899,7 +899,9 @@ function record(){const n=STEPS.length-1,pct=Math.min(100,Math.round(step/n*100)
  let q='ещё без заданий';if(done.length){const a=err/done.length;q=err===0?'🏆 Идеально':a<=.5?'🌟 Отлично':a<=1.5?'👍 Хорошо':a<=3?'🙂 Неплохо':'💪 Нужна тренировка';q+=`<br>С первого раза: ${clean} из ${done.length}`}
  const old=P[LV];if(!old||pct>=old.pct)P[LV]={pct,t:`${pct}% · ${q}`}}
 function toMenu(){clearInterval(typer);record();saveState();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
-$('#back').onclick=()=>{if(location.hash==="#lesson")history.back();else toMenu()};
+$('#back').onclick=()=>{
+ if(location.hash==="#lesson"){try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){try{location.hash=''}catch(e2){}}}
+ toMenu();};
 addEventListener("hashchange",()=>{
  if(location.hash==="#lesson"){$('#menu').classList.add('hide');$('#lesson').classList.remove('hide')}
  else if(!$('#lesson').classList.contains('hide'))toMenu()});
