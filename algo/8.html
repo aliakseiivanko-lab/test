@@ -1637,7 +1637,7 @@ const TASKMENU=CATS.map(c=>[c.n,c.t.map(t=>['Задание '+t.num+'. '+t.n,()=
 const selTxt=t=>$('sel')&&($('sel').textContent='Выбранное задание: '+(t?t.c.k+' '+t.num:'None'));
 const exFor=tk=>tk._e||(tk._e=(RQ=RQ.then(async()=>{while(S.busy)await new Promise(r=>setTimeout(r,60));S.busy=true;
  try{const r=await cap(tk.s,tk.t[0]);const w=tk.t[0].length?'<pre>'+esc(tk.t[0].join('\n'))+'</pre>':' нет';return '<b>Пример.</b> Ввод: '+w+' Вывод: <pre>'+esc(r.o.trim())+'</pre>'}finally{S.busy=false}})));
-function showTask(id){const tk=TASKS[id];if(!tk)return hideTask();TK=tk;$('tk-t').textContent='Задание '+tk.num+' — '+tk.n;$('tk-b').innerHTML=tk.x;$('tk-hint').innerHTML=tk.h;$('tk-m').open=tk.num<=3;$('tk-i').innerHTML='';
+function showTask(id){const tk=TASKS[id];if(!tk)return hideTask();TK=tk;$('tk-t').textContent='Задание '+tk.num+' — '+tk.n;$('tk-b').innerHTML=tk.x;$('tk-hint').innerHTML=tk.h;$('tk-m').open=false;$('tk-i').innerHTML='';
  $('task').classList.remove('hid');selTxt(tk);exFor(tk).then(h=>{if(TK===tk)$('tk-i').innerHTML=h})}
 function hideTask(){TK=null;$('task').classList.add('hid');selTxt(null)}
 function syncTask(){const id=T[cur]&&T[cur].task;if(id)showTask(id);else hideTask();updProg()}
