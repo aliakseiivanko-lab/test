@@ -1371,7 +1371,7 @@ function board(c,mode,M){
  if(c.width!=Math.round(w*r)||c.height!=Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
  const DK=document.documentElement.getAttribute('data-theme')=='dark',ink=DK?'#e8eaf6':'#000',gr=DK?'#4a5178':'#999';g.fillStyle=DK?'#1f2340':'#fff';g.fillRect(0,0,w,h);
- const o=mode=='target'||mode=='demo'?8:24,cs=Math.max(10,Math.min((w-2*o)/M.n,(h-2*o)/M.m)),gx=mode=='main'?o:(w-cs*M.n)/2,gy=mode=='main'?o:(h-cs*M.m)/2;
+ const o=mode=='target'||mode=='demo'?8:24,cs=Math.max(10,Math.min((w-2*o)/M.n,(h-2*o)/M.m)),gx=(w-cs*M.n)/2,gy=(h-cs*M.m)/2;
  M.g={gx,gy,cs};const X=j=>gx+j*cs,Y=i=>gy+i*cs,cell=k=>[(k-1)%M.n,((k-1)/M.n)|0];
  if(mode!='target'&&mode!='demo'){g.fillStyle=ink;g.font='bold 12px Arial';g.textAlign='center';g.textBaseline='middle';
   for(let j=0;j<M.n;j++)g.fillText(j+1,X(j)+cs/2,gy-11);for(let i=0;i<M.m;i++)g.fillText(i+1,gx-11,Y(i)+cs/2)}
