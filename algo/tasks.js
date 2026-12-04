@@ -444,25 +444,39 @@ def for_task_7(app, input_value):
             app.add_wall('down',i, 4)
     app.save_environment_to_memory()
 
-def for_task_8(app, input_value):
+def for_task_8(app, input_value): 
+    app.clear_task()
+    app.field(4, 11)
+    app.robot.start_pos(4, 1)
+    app.add_end_position(4, 11)
+    cells = [(4, c) for c in range(1, 12)]
+    for c in range(1, 12, 2):
+        for r in range(1, 4):
+            cells.append((r, c))
+        app.mark_cell_to_fill(1, c)
+    walls_around(app, cells, 4, 11)
+    app.save_environment_to_memory()
+
+
+def for_task_9(app, input_value):
     # Вертикальный коридор: закрасить все клетки сверху вниз.
     app.clear_task()
-    rows = 7
+    rows = 9
     app.field(rows, 3)
-    cells = [(r, 2) for r in range(1, rows + 1)]
-    app.robot.start_pos(1, 2)
-    app.add_end_position(rows, 2)
+    cells = [(r, 2) for r in range(2, rows)]
+    app.robot.start_pos(2, 2)
+    app.add_end_position(rows-1, 2)
     walls_around(app, cells, rows, 3)
     for (m, n) in cells:
         app.mark_cell_to_fill(m, n)
     app.save_environment_to_memory()
 
 
-def for_task_9(app, input_value):
+def for_task_10(app, input_value):
     app.clear_task()
     app.field(12, 7)
     app.robot.start_pos(2,4)
-    app.add_end_position(2,4)
+    app.add_end_position(1,4)
     app.add_wall('up',12,4)
     for i in range(2,12):
         app.add_wall('up',i,4)
@@ -471,35 +485,6 @@ def for_task_9(app, input_value):
             app.add_wall('right',i,4)            
         else:
             app.add_wall('left',i,4)           
-    app.save_environment_to_memory()
-
-def for_task_10(app, input_value):
-    app.clear_task()
-    app.field(8, 8)
-    app.robot.start_pos(1, 2)
-    app.add_end_position(1, 2)
-    app.add_wall('down',7,2)
-    app.add_wall('left',2,2)
-    app.add_wall('right',2,7)
-    app.mark_cell_to_fill(7,2)
-    app.mark_cell_to_fill(2,7)
-    app.mark_cell_to_fill(2,2)
-    app.mark_cell_to_fill(7,7)
-    for i in range(3,8):
-        app.add_wall('up',2,i)
-        app.add_wall('down',7,i)
-        app.add_wall('left',i,2)
-        app.add_wall('right',i,7)  
-        app.mark_cell_to_fill(i,2)
-        app.mark_cell_to_fill(i,7)
-        app.mark_cell_to_fill(2,i)
-        app.mark_cell_to_fill(7,i)
-    for i in range(3,8):
-        app.add_wall('up',i,2)
-        app.add_wall('up',i,7)
-    for i in range(3,6):
-        app.add_wall('right',7,i)
-        app.add_wall('right',2,i)
     app.save_environment_to_memory()
 
 def for_task_11(app, input_value):
@@ -538,17 +523,33 @@ def for_task_13(app, input_value):
         app.mark_cell_to_fill(m, n)
     app.save_environment_to_memory()
 
-def for_task_14(app, input_value):
+def for_task_14(app, input_value):    
     app.clear_task()
-    app.field(4, 11)
-    app.robot.start_pos(4, 1)
-    app.add_end_position(4, 11)
-    cells = [(4, c) for c in range(1, 12)]
-    for c in range(1, 12, 2):
-        for r in range(1, 4):
-            cells.append((r, c))
-        app.mark_cell_to_fill(1, c)
-    walls_around(app, cells, 4, 11)
+    app.field(8, 8)
+    app.robot.start_pos(1, 2)
+    app.add_end_position(1, 2)
+    app.add_wall('down',7,2)
+    app.add_wall('left',2,2)
+    app.add_wall('right',2,7)
+    app.mark_cell_to_fill(7,2)
+    app.mark_cell_to_fill(2,7)
+    app.mark_cell_to_fill(2,2)
+    app.mark_cell_to_fill(7,7)
+    for i in range(3,8):
+        app.add_wall('up',2,i)
+        app.add_wall('down',7,i)
+        app.add_wall('left',i,2)
+        app.add_wall('right',i,7)  
+        app.mark_cell_to_fill(i,2)
+        app.mark_cell_to_fill(i,7)
+        app.mark_cell_to_fill(2,i)
+        app.mark_cell_to_fill(7,i)
+    for i in range(3,8):
+        app.add_wall('up',i,2)
+        app.add_wall('up',i,7)
+    for i in range(3,6):
+        app.add_wall('right',7,i)
+        app.add_wall('right',2,i)
     app.save_environment_to_memory()
 
 def for_task_15(app, input_value):
@@ -584,15 +585,15 @@ def for_task_16(app, input_value):
 
 def for_task_17(app, input_value):
     app.clear_task()
-    app.field(4, 14)
+    app.field(4, 15)
     app.robot.start_pos(2, 1)
-    app.add_end_position(2, 14)
-    cells = [(2, c) for c in range(1, 15)]
+    app.add_end_position(2, 15)
+    cells = [(2, c) for c in range(1, 16)]
     for k in range(5):
         c0 = 1 + 3 * k
         cells += [(3, c0), (3, c0 + 1)]
         app.mark_cell_to_fill(3, c0 + 1)
-    walls_around(app, cells, 4, 14)
+    walls_around(app, cells, 4, 15)
     app.save_environment_to_memory()
 
 def for_task_18(app, input_value):
@@ -1233,12 +1234,12 @@ def while_task_9(app, input_value):
     # Уголок: вправо до стены, затем вниз до стены. Длины сторон случайны,
     # поэтому один и тот же алгоритм должен работать для любого коридора.
     app.clear_task()
-    a = random.randint(3, 6)  # длина горизонтальной части
-    b = random.randint(2, 5)  # длина вертикальной части
+    a = random.randint(3, 8)  # длина горизонтальной части
+    b = random.randint(2, 7)  # длина вертикальной части
     rows, cols = b + 2, a + 2
-    path = [(2, c) for c in range(1, a + 1)] + [(r, a) for r in range(3, b + 2)]
+    path = [(2, c) for c in range(2, a + 1)] + [(r, a) for r in range(3, b + 2)]
     app.field(rows, cols)
-    app.robot.start_pos(2, 1)
+    app.robot.start_pos(2, 2)
     app.add_end_position(b + 1, a)
     walls_around(app, path, rows, cols)
     for (m, n) in path:
@@ -1304,9 +1305,9 @@ def while_task_13(app, input_value):
     a = random.randint(3, 6)  # длина вертикальной части
     b = random.randint(2, 5)  # длина горизонтальной части
     rows, cols = a + 2, b + 3
-    path = [(r, 2) for r in range(1, a + 1)] + [(a, c) for c in range(3, b + 2)]
+    path = [(r, 2) for r in range(2, a + 1)] + [(a, c) for c in range(3, b + 2)]
     app.field(rows, cols)
-    app.robot.start_pos(1, 2)
+    app.robot.start_pos(2, 2)
     app.add_end_position(a, b + 1)
     walls_around(app, path, rows, cols)
     for (m, n) in path:
