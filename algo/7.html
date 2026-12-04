@@ -1419,8 +1419,9 @@ function loadEnv(){const e=S.env;if(!e)return;[S.m,S.n]=e.grid_size;S.x=S.sx=e.r
 function pyTask(name,num){const m=Sk.importModule('robot_tasks',false,false);Sk.misceval.callsimArray(m.$d.run_task,[new Sk.builtin.str(name),new Sk.builtin.int_(num)]);draw()}
 function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
 function reloadTask(){S.fill=[];S.tofill=[];S.end=null;S.wall=bw();if(S.task.type=='custom')loadEnv();else pyTask(S.task.type+'_task_'+S.task.num,S.task.num);draw()}
-function check(){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)),p=pos()==S.end;
- if(p&&a&&b){S.done=true;updProg();stat('Задание выполнено!','green');msg('')}else{const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');msg('Задание не выполнено:\n'+r.join('\n'));stat('Задание не выполнено','red');if(S.task)resShow(true)}}
+const usesFor=c=>/^\s*for\b.*\bin\b.*:/m.test(c.replace(/("""|''')[\s\S]*?\1/g,'').replace(/"[^"\n]*"|'[^'\n]*'/g,'').replace(/#.*$/gm,''));
+function check(src){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)),p=pos()==S.end,f=!(S.task&&S.task.type=='for')||usesFor(src||'');
+ if(p&&a&&b&&f){S.done=true;updProg();stat('Задание выполнено!','green');msg('')}else{const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');if(!f)r.push('- В задании категории for нужно использовать цикл for');msg('Задание не выполнено:\n'+r.join('\n'));stat('Задание не выполнено','red');if(S.task)resShow(true)}}
 /* ---------- «Результат выполнения задания»: при запуске показывает, как правильно пройти задание ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DIRS=[{n:'up',dx:0,dy:-1,a:0},{n:'down',dx:0,dy:1,a:180},{n:'left',dx:-1,dy:0,a:-90},{n:'right',dx:1,dy:0,a:90}];
@@ -1545,7 +1546,7 @@ async function run(){
  try{if(S.task){reloadTask();stat('Задание '+S.task.type+S.task.num,'blue')}else stat('Задание не выбрано')}catch(e){toast('Ошибка: '+e)}
  draw();if(S.end!=null)showTarget();try{startDemo()}catch(e){console.error(e)}S.run=true;S.busy=true;
  try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true),{'*':()=>{if(S.stop)throw 'STOP'}});
-  if(S.stop)stat('Выполнение остановлено','red');else if(S.end!=null)check()}
+  if(S.stop)stat('Выполнение остановлено','red');else if(S.end!=null)check($('ta').value)}
  catch(e){if(e==='STOP'||S.stop)stat('Выполнение остановлено','red');else{
   const ln=e.traceback&&e.traceback[0]&&e.traceback[0].lineno,m=String(e).replace(/ on line \d+$/,'').replace(/^Exception: /,'');
   $('out').innerHTML+=`<span style="color:#c00">${esc((ln?'Ошибка в строке '+ln+': ':'')+m)}</span>`;stat('Ошибка выполнения','red');if(ln)hl(ln)}}
