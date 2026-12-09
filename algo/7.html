@@ -1353,10 +1353,17 @@ APP = _A()
 TASKS = {${TM.map(m=>`'${m[1]}': ${m[1]}`).join(',')}}
 def run_task(name, num):
     TASKS[name](APP, num)
+def _it(x):
+    for v in x:
+        rb.for_enter()
+        yield v
+        rb.for_exit()
 `;
 if(typeof ROBOT_TASKS!='string')setTimeout(()=>toast('Не найден файл tasks.js — положите его рядом с robot.html'),300);
 const S={m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,ox:0,oy:0,fill:[],tofill:[],end:null,task:null,env:null,run:false,stop:false,busy:false,moving:false,speed:.4};
 const D={on:false,tok:0,x:0,y:0,ox:0,oy:0,dir:0,fill:[]};
+/* FS: счётчики команд робота. ta — всего команд, fa — команд внутри тела for, it — повторений for, в которых была хотя бы одна команда */
+const FS={d:0,st:[],ta:0,fa:0,it:0},act=()=>{FS.ta++;if(FS.d>0)FS.fa++},TRIAL_N=10,FOR_MIN=35/* минимум % команд робота внутри for */;
 const RU={left:'влево',right:'вправо',up:'вверх',down:'вниз'};
 const bw=()=>{const w={left:[],right:[],up:[],down:[]},{m,n}=S;for(let i=1;i<=m*n;i++){if((i-1)%n==0)w.left.push(i);if(i%n==0)w.right.push(i);if(i<=n)w.up.push(i);if(i>n*(m-1))w.down.push(i)}return w};
 S.wall=bw();
@@ -1389,19 +1396,19 @@ function board(c,mode,M){
  const s=cs*.8;g.save();g.translate(X(rx)+cs/2,Y(ry)+cs/2);g.rotate((mode=='main'||mode=='demo'?M.dir:0)*Math.PI/180);if(RI.complete)g.drawImage(RI,-s/2,-s/2,s,s);g.restore()}
 let tsig='';
 const drawT=()=>{const c=$('ct');if(!c)return;if(D.on){board(c,'demo',{...S,fill:D.fill,x:D.x,y:D.y,ox:D.ox,oy:D.oy,dir:D.dir});tsig='';return}const k=JSON.stringify([S.m,S.n,S.wall,S.tofill,S.end])+c.clientWidth+'x'+c.clientHeight;if(k==tsig)return;tsig=k;board(c,'target',{...S,fill:[]})};
-const draw=()=>{board($('cv'),'main',S);drawT()};
+const draw=()=>{if(S.fast)return;board($('cv'),'main',S);drawT()};
 /* панель «Результат выполнения задания»: показывается после первого неверного выполнения, скрывается при смене задания / пустом поле */
 function resShow(v){if(!v)demoStop();const p=$('tp');if(p.classList.contains('hid')==!v)return;p.classList.toggle('hid',!v);tsig='';draw()}
 const sameTask=(t,n)=>!!(S.task&&S.task.type==t&&S.task.num==n);
 /* ---------- робот и его команды ---------- */
-function move(dx,dy,ang){return new Promise(res=>{S.dir=ang;const T=S.speed*1000;if(S.stop){S.x+=dx;S.y+=dy;draw();return res()}
+function move(dx,dy,ang){return new Promise(res=>{S.dir=ang;const T=S.speed*1000;if(S.stop||S.fast){S.x+=dx;S.y+=dy;draw();return res()}
  S.moving=true;const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/T);S.ox=dx*k;S.oy=dy*k;
   if(k<1&&!S.stop){draw();requestAnimationFrame(f)}else{S.x+=dx;S.y+=dy;S.ox=S.oy=0;S.moving=false;draw();res()}})(t0)})}
 const wallf=d=>{const p=pos(),w=S.wall,n=S.n;return d=='left'?w.left.includes(p)||w.right.includes(p-1):d=='right'?w.right.includes(p)||w.left.includes(p+1):d=='down'?w.down.includes(p)||w.up.includes(p+n):w.up.includes(p)||w.down.includes(p-n)};
-const step=(dx,dy,a,d)=>{if(!S.run||S.moving)return;if(wallf(d)){S.run=false;throw new Sk.builtin.Exception('Невозможно двигаться '+RU[d]+': стена')}return move(dx,dy,a)};
+const step=(dx,dy,a,d)=>{if(!S.run||S.moving)return;if(wallf(d)){S.run=false;throw new Sk.builtin.Exception('Невозможно двигаться '+RU[d]+': стена')}act();return move(dx,dy,a)};
 const cellNo=a=>a.length==1?a[0]:(a[0]-1)*S.n+a[1],okc=a=>(a.length==1&&a[0]>=1&&a[0]<=S.m*S.n)||(a.length==2&&a[0]>=1&&a[0]<=S.m&&a[1]>=1&&a[1]<=S.n);
 const A={move_up:()=>step(0,-1,0,'up'),move_down:()=>step(0,1,180,'down'),move_left:()=>step(-1,0,-90,'left'),move_right:()=>step(1,0,90,'right'),
- move:(dx,dy,a)=>move(dx,dy,a),fill_cell:()=>{S.fill.push(pos());draw()},pos,
+ move:(dx,dy,a)=>move(dx,dy,a),fill_cell:()=>{act();S.fill.push(pos());draw()},pos,
  goto:(...a)=>{if(!okc(a))return toast('Недопустимая ячейка');const c=cellNo(a);S.x=(c-1)%S.n;S.y=((c-1)/S.n)|0;draw()},
  start_pos:(...a)=>{if(!okc(a))return toast('Недопустимая ячейка');const c=cellNo(a);S.x=S.sx=(c-1)%S.n;S.y=S.sy=((c-1)/S.n)|0;draw()},
  field:(m,n)=>{S.m=m;S.n=n;S.wall=bw();S.fill=[];S.tofill=[];S.end=null;S.x=S.sx=Math.min(S.x,n-1);S.y=S.sy=Math.min(S.y,m-1);draw()},
@@ -1413,15 +1420,49 @@ const A={move_up:()=>step(0,-1,0,'up'),move_down:()=>step(0,1,180,'down'),move_l
   if(!sameTask(ty,num)){resShow(false);S.done=false}S.task={type:ty,num};clearTask();pyTask(ty+'_task_'+num,num);sel(ty+num);stat('Задание '+ty+num)}};
 ['left','right','up','down'].forEach(d=>{A['wall_'+d]=()=>wallf(d)});
 /* ---------- окружение и задания ---------- */
-function clearTask(){demoStop();S.fill=[];S.tofill=[];S.end=null;S.wall=bw();S.x=S.sx;S.y=S.sy;S.dir=0;draw()}
+function clearTask(){if(!S.fast)demoStop();S.fill=[];S.tofill=[];S.end=null;S.wall=bw();S.x=S.sx;S.y=S.sy;S.dir=0;draw()}
 function saveEnv(){S.env=JSON.parse(JSON.stringify({robot_start_pos:[S.x,S.y],filled_cells:S.fill,walls:S.wall,grid_size:[S.m,S.n],end_position:S.end,cells_to_fill:S.tofill}))}
 function loadEnv(){const e=S.env;if(!e)return;[S.m,S.n]=e.grid_size;S.x=S.sx=e.robot_start_pos[0];S.y=S.sy=e.robot_start_pos[1];S.fill=[...e.filled_cells];S.tofill=[...e.cells_to_fill];S.end=e.end_position;S.wall=JSON.parse(JSON.stringify(e.walls));S.dir=0}
 function pyTask(name,num){const m=Sk.importModule('robot_tasks',false,false);Sk.misceval.callsimArray(m.$d.run_task,[new Sk.builtin.str(name),new Sk.builtin.int_(num)]);draw()}
 function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
 function reloadTask(){S.fill=[];S.tofill=[];S.end=null;S.wall=bw();if(S.task.type=='custom')loadEnv();else pyTask(S.task.type+'_task_'+S.task.num,S.task.num);draw()}
 const usesFor=c=>/^\s*for\b.*\bin\b.*:/m.test(c.replace(/("""|''')[\s\S]*?\1/g,'').replace(/"[^"\n]*"|'[^'\n]*'/g,'').replace(/#.*$/gm,''));
-function check(src){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)),p=pos()==S.end,f=!(S.task&&S.task.type=='for')||usesFor(src||'');
- if(p&&a&&b&&f){S.done=true;updProg();stat('Задание выполнено!','green');msg('')}else{const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');if(!f)r.push('- В задании категории for нужно использовать цикл for');msg('Задание не выполнено:\n'+r.join('\n'));stat('Задание не выполнено','red');if(S.task)resShow(true)}}
+/* for: заголовок цикла оборачивается генератором _it(), он отмечает, что команды робота выполняются именно в теле цикла */
+function instrFor(code){return code.split('\n').map(l=>{const m=l.match(/^(\s*)for\s+(.+?)\s+in\s+/);if(!m)return l;
+ let p=m[0].length,d=0,q=null,e=-1;
+ for(;p<l.length;p++){const c=l[p];if(q){if(c=='\\')p++;else if(c==q)q=null;continue}
+  if(c=='"'||c=="'")q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;else if(c==':'&&d==0){e=p;break}}
+ return e<0?l:m[0]+'_it('+l.slice(m[0].length,e)+')'+l.slice(e)}).join('\n')}
+const forOK=()=>FS.fa>0&&FS.it>=2&&FS.fa*100>=FS.ta*FOR_MIN;
+const envSig=()=>JSON.stringify([S.m,S.n,S.wall,S.tofill,S.end,S.sx,S.sy]);
+const whyBad=()=>{const r=[];if(S.end!=null&&pos()!=S.end)r.push('робот не достиг конечной позиции');if(!S.tofill.every(c=>S.fill.includes(c)))r.push('не все клетки закрашены');if(!S.fill.every(c=>S.tofill.includes(c)))r.push('есть лишние закрашенные клетки');return r.join(', ')};
+/* один тихий прогон программы на текущем поле: null — верно, 'STOP' — остановлено, иначе текст ошибки */
+async function runOnce(code){S.stop=false;S.run=true;S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];const t0=performance.now();
+ try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true),{'*':()=>{if(S.stop)throw 'STOP';if(performance.now()-t0>5000)throw 'TIMEOUT'}})}
+ catch(e){if(e==='STOP'||S.stop)return 'STOP';if(e==='TIMEOUT')return 'программа не завершилась (бесконечный цикл?)';return String(e).replace(/ on line \d+$/,'').replace(/^Exception: /,'')}
+ finally{S.run=false}
+ return whyBad()||null}
+/* Контрольные прогоны на других (случайно сгенерированных) вариантах поля: решение, подогнанное под один вариант, не пройдёт */
+async function trials(code){
+ const snap=JSON.parse(JSON.stringify({m:S.m,n:S.n,wall:S.wall,tofill:S.tofill,end:S.end,fill:S.fill,x:S.x,y:S.y,sx:S.sx,sy:S.sy,dir:S.dir}));
+ const seen=new Set([envSig()]);let idle=0,bad=null;stat('Проверка на других вариантах поля…','blue');
+ S.fast=true;
+ try{while(seen.size<TRIAL_N&&idle<30){reloadTask();S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];const k=envSig();
+   if(seen.has(k)){idle++;continue}seen.add(k);idle=0;
+   const r=await runOnce(code);if(r){bad=r;break}}}
+ catch(e){console.error(e)}
+ finally{S.fast=false}
+ if(bad==='STOP')return{stopped:true};
+ if(bad){S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];tsig='';draw();try{startDemo()}catch(e){}return{bad,n:seen.size}}
+ Object.assign(S,snap);tsig='';draw();return{ok:true,n:seen.size}}
+async function check(src,code){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)),p=pos()==S.end,f=!(S.task&&S.task.type=='for')||forOK();
+ let ex=null;
+ if(p&&a&&b&&f&&S.task&&S.task.type!='custom'&&!/\binput\s*\(/.test(src||'')){ex=await trials(code);if(ex.stopped){stat('Выполнение остановлено','red');return}}
+ if(p&&a&&b&&f&&(!ex||ex.ok)){S.done=true;updProg();stat('Задание выполнено!'+(ex&&ex.n>1?' (проверено на вариантах поля: '+ex.n+')':''),'green');msg('')}
+ else{const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');
+  if(!f)r.push('- В задании категории for основную часть команд нужно выполнять внутри цикла for (минимум 2 повторения)');
+  if(ex&&ex.bad)r.push('- Решение работает не на всех вариантах поля. На другом варианте: '+ex.bad);
+  msg('Задание не выполнено:\n'+r.join('\n'));stat('Задание не выполнено','red');if(S.task)resShow(true)}}
 /* ---------- «Результат выполнения задания»: при запуске показывает, как правильно пройти задание ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DIRS=[{n:'up',dx:0,dy:-1,a:0},{n:'down',dx:0,dy:1,a:180},{n:'left',dx:-1,dy:0,a:-90},{n:'right',dx:1,dy:0,a:90}];
@@ -1509,10 +1550,10 @@ function startDemo(){demoStop();const acts=refAlgo()||solve();if(!acts)return;
 const py=v=>v===undefined?Sk.builtin.none.none$:Sk.ffi.remapToPy(v);
 const susp=p=>{const s=new Sk.misceval.Suspension();s.resume=()=>{if(s.data.error)throw s.data.error;return s.data.result};s.data={type:'Sk.promise',promise:p};return s};
 const wrap=f=>new Sk.builtin.func(function(){const r=f(...[...arguments].map(v=>Sk.ffi.remapToJs(v)));return r&&r.then?susp(r.then(py)):py(r)});
-Sk.configure({output:t=>{$('out').textContent+=t;$('out').scrollTop=1e9},read:x=>{if(!Sk.builtinFiles||!Sk.builtinFiles.files[x])throw "File not found: '"+x+"'";return Sk.builtinFiles.files[x]},
+Sk.configure({output:t=>{if(S.fast)return;$('out').textContent+=t;$('out').scrollTop=1e9},read:x=>{if(!Sk.builtinFiles||!Sk.builtinFiles.files[x])throw "File not found: '"+x+"'";return Sk.builtinFiles.files[x]},
  inputfun:p=>{const v=prompt(p||'Введите значение:');if(v===null)throw new Sk.builtin.ValueError('Ввод отменен');return v},inputfunTakesPrompt:true,__future__:Sk.python3,yieldLimit:100});
 Object.keys(A).forEach(k=>Sk.builtins[k]=wrap(A[k]));
-const RB={start_pos:A.start_pos,clear_task:clearTask,field:A.field,add_wall:A.add_wall,add_end_position:A.add_end_position,mark_cell_to_fill:A.mark_cell_to_fill,save_env:saveEnv};
+const RB={start_pos:A.start_pos,clear_task:clearTask,field:A.field,add_wall:A.add_wall,add_end_position:A.add_end_position,mark_cell_to_fill:A.mark_cell_to_fill,save_env:saveEnv,for_enter:()=>{FS.st.push(FS.ta);FS.d++},for_exit:()=>{const s=FS.st.pop();FS.d=Math.max(0,FS.d-1);if(FS.ta>s)FS.it++}};
 window.__rb=()=>{const m={};for(const k in RB)m[k]=wrap(RB[k]);return m};
 Sk.builtinFiles.files['src/lib/rb.js']='var $builtinmodule=function(){return window.__rb()}';Sk.builtinFiles.files['src/lib/robot_tasks.py']=PY;
 const CM='move_up|move_down|move_left|move_right|fill_cell|cell_is_filled|wall_up|wall_down|wall_left|wall_right';
@@ -1540,13 +1581,13 @@ function pyrobFix(src){const ok=PYROB_OK(),L=src.split('\n');let err=null;
   if(!err)L[i]=ind+(al.length?al.join('; '):'pass')}
  return{code:L.join('\n'),err}}
 async function run(){
- if(S.busy)return;T[cur].t=$('ta').value;const pr=pyrobFix($('ta').value),code=pre(pr.code);
+ if(S.busy)return;T[cur].t=$('ta').value;const pr=pyrobFix($('ta').value);let code=pre(pr.code);if(S.task&&S.task.type=='for')code=instrFor(code);
  S.stop=false;$('out').textContent='';msg('');S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];
  if(pr.err){$('out').innerHTML+=`<span style="color:#c00">${esc('Ошибка в строке '+pr.err.ln+': '+pr.err.msg)}</span>`;stat('Ошибка выполнения','red');hl(pr.err.ln);return}
  try{if(S.task){reloadTask();stat('Задание '+S.task.type+S.task.num,'blue')}else stat('Задание не выбрано')}catch(e){toast('Ошибка: '+e)}
- draw();if(S.end!=null)showTarget();try{startDemo()}catch(e){console.error(e)}S.run=true;S.busy=true;
+ draw();if(S.end!=null)showTarget();try{startDemo()}catch(e){console.error(e)}FS.d=0;FS.st=[];FS.ta=FS.fa=FS.it=0;try{Sk.builtins._it=Sk.importModule('robot_tasks',false,false).$d._it}catch(e){console.error(e)}S.run=true;S.busy=true;
  try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true),{'*':()=>{if(S.stop)throw 'STOP'}});
-  if(S.stop)stat('Выполнение остановлено','red');else if(S.end!=null)check($('ta').value)}
+  if(S.stop)stat('Выполнение остановлено','red');else if(S.end!=null)await check($('ta').value,code)}
  catch(e){if(e==='STOP'||S.stop)stat('Выполнение остановлено','red');else{
   const ln=e.traceback&&e.traceback[0]&&e.traceback[0].lineno,m=String(e).replace(/ on line \d+$/,'').replace(/^Exception: /,'');
   $('out').innerHTML+=`<span style="color:#c00">${esc((ln?'Ошибка в строке '+ln+': ':'')+m)}</span>`;stat('Ошибка выполнения','red');if(ln)hl(ln)}}
