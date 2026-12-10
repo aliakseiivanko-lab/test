@@ -1349,38 +1349,72 @@ def while_task_15(app, input_value):
     app.save_environment_to_memory()
 
 def while_task_16(app, input_value):
-    # Коридор с нишами сверху: закрасить каждую нишу.
+    # Коридор-змейка: вправо до стены, шаг вниз, влево до стены, шаг вниз, снова вправо...
+    # Число рядов и их длина случайны. Закрасить весь коридор.
+    # Решение: один while + переменная направления, которая меняется при каждом шаге вниз.
     app.clear_task()
-    k = random.randint(2, 5)
-    w = 2 * k + 1
-    cells = [(3, c) for c in range(1, w + 1)]
-    niches = [(2, c) for c in range(2, w, 2)]
-    cells += niches
-    app.field(3, w)
-    app.robot.start_pos(3, 1)
-    app.add_end_position(3, w)
-    walls_around(app, cells, 3, w)
-    for (m, n) in niches:
-        app.mark_cell_to_fill(m, n)
+    k = random.randint(3, 5)  # число горизонтальных рядов
+    a = random.randint(4, 7)  # длина ряда
+    rows, cols = k + 2, a + 2
+    app.field(rows, cols)
+    app.robot.start_pos(2, 2)
+    if k % 2 == 1:
+        app.add_end_position(k + 1, a + 1)
+    else:
+        app.add_end_position(k + 1, 2)
+    for i in range(k):
+        r = 2 + i
+        # столбец, через который ряд i-1 соединяется с рядом i
+        if i % 2 == 1:
+            gate_in = a + 1
+        else:
+            gate_in = 2
+        # столбец, через который ряд i соединяется с рядом i+1
+        if i % 2 == 0:
+            gate_out = a + 1
+        else:
+            gate_out = 2
+        app.add_wall('left', r, 2)
+        app.add_wall('right', r, a + 1)
+        for c in range(2, a + 2):
+            app.mark_cell_to_fill(r, c)
+            if i == 0 or c != gate_in:
+                app.add_wall('up', r, c)
+            if i == k - 1 or c != gate_out:
+                app.add_wall('down', r, c)
     app.save_environment_to_memory()
 
 
 def while_task_17(app, input_value):
-    # Коридор-«скоба»: вправо по верхней стороне, вниз по правой, влево по нижней.
-    # Размеры случайны, поэтому нужен while. Путь линейный (робот никуда не возвращается),
-    # значит хватает трёх циклов подряд — без вложенных.
+    # Каскад платформ: идти по платформе до её края, спрыгнуть вниз до следующей платформы,
+    # и так до последней. Закрасить весь путь робота.
+    # Решение: цепочка из одинаковых по смыслу while подряд (без вложенных, без переменных):
+    #   пока снизу стена - закрасить и шаг вправо;  пока снизу свободно - закрасить и шаг вниз.
+    # Последняя платформа упирается в край поля, поэтому ей нужно составное условие.
     app.clear_task()
-    a = random.randint(3, 8)  # ширина
-    b = random.randint(3, 7)  # высота
-    rows, cols = b + 2, a + 2
-    path = [(2, c) for c in range(2, a + 2)]
-    path += [(r, a + 1) for r in range(3, b + 2)]
-    path += [(b + 1, c) for c in range(a, 1, -1)]
-    app.field(rows, cols)
-    app.robot.start_pos(2, 2)
-    app.add_end_position(b + 1, 2)
-    walls_around(app, path, rows, cols)
-    for (m, n) in path:
+    k = 4  # число платформ
+    r = 1
+    c = 1
+    path = []
+    for i in range(k):
+        length = random.randint(2, 3)
+        last = (i == k - 1)
+        for j in range(length):
+            app.add_wall('down', r, c + j)
+        for j in range(length + (0 if last else 1)):
+            path.append((r, c + j))
+        if last:
+            c = c + length - 1
+        else:
+            c = c + length
+            drop = random.randint(2, 3)
+            for j in range(1, drop + 1):
+                path.append((r + j, c))
+            r = r + drop
+    app.field(r, c)
+    app.robot.start_pos(1, 1)
+    app.add_end_position(r, c)
+    for (m, n) in list(set(path)):
         app.mark_cell_to_fill(m, n)
     app.save_environment_to_memory()
 
@@ -1412,37 +1446,78 @@ def while_task_18(app, input_value):
     app.save_environment_to_memory()
 
 def while_task_19(app, input_value):
-    # Коридор с нишами снизу: закрасить каждую нишу.
+    # Три стены-перегородки с проходами в разных местах. Проходы заранее неизвестны:
+    # первый ниже старта, второй выше первого, третий ниже второго.
+    # Закрасить весь путь робота до правого края поля.
+    # Решение: пока справа свободно - вправо; пока справа стена - вниз (или вверх, смотря где проход).
+    # Всё это цепочка while подряд, без вложенных циклов и без if.
     app.clear_task()
-    k = random.randint(2, 5)
-    w = 3 * k - 1
-    cells = [(2, c) for c in range(1, w + 1)]
-    niches = [(3, 1 + 3 * j) for j in range(k)]
-    cells += niches
-    app.field(4, w)
-    app.robot.start_pos(2, 1)
-    app.add_end_position(2, w)
-    walls_around(app, cells, 4, w)
-    for (m, n) in niches:
+    rows = 9
+    start_row = 5
+    d1 = random.randint(7, 9)
+    d2 = random.randint(1, 3)
+    d3 = random.randint(6, 8)
+    c1 = random.randint(3, 4)
+    c2 = c1 + random.randint(2, 3)
+    c3 = c2 + random.randint(2, 3)
+    w = c3 + random.randint(2, 3)
+    app.field(rows, w)
+    app.robot.start_pos(start_row, 1)
+    app.add_end_position(d3, w)
+    walls = [(c1, d1), (c2, d2), (c3, d3)]
+    for (col, door) in walls:
+        for rr in range(1, rows + 1):
+            if rr != door:
+                app.add_wall('right', rr, col)
+                app.add_wall('left', rr, col + 1)
+    path = []
+    for cc in range(1, c1 + 1):
+        path.append((start_row, cc))
+    for rr in range(start_row, d1 + 1):
+        path.append((rr, c1))
+    for cc in range(c1, c2 + 1):
+        path.append((d1, cc))
+    for rr in range(d2, d1 + 1):
+        path.append((rr, c2))
+    for cc in range(c2, c3 + 1):
+        path.append((d2, cc))
+    for rr in range(d2, d3 + 1):
+        path.append((rr, c3))
+    for cc in range(c3, w + 1):
+        path.append((d3, cc))
+    for (m, n) in list(set(path)):
         app.mark_cell_to_fill(m, n)
     app.save_environment_to_memory()
 
 
 def while_task_20(app, input_value):
-    # Коридор-«стакан»: вниз, вправо, вверх до стены. Размеры случайны.
+    # Спираль-коридор: вправо, вниз, влево, вверх до стены, и так по часовой стрелке к центру.
+    # Размер спирали случаен. Закрасить весь коридор.
+    # Решение: один while + номер направления, который увеличивается, когда впереди стена.
     app.clear_task()
-    a = random.randint(3, 7)  # глубина стакана
-    b = random.randint(3, 7)  # ширина стакана
-    rows, cols = a + 1, b + 2
-    path = [(r, 2) for r in range(1, a + 1)]
-    path += [(a, c) for c in range(3, b + 2)]
-    path += [(r, b + 1) for r in range(a - 1, 0, -1)]
-    app.field(rows, cols)
-    app.robot.start_pos(1, 2)
-    app.add_end_position(1, b + 1)
-    walls_around(app, path, rows, cols)
-    for (m, n) in path:
-        app.mark_cell_to_fill(m, n)
+    n = 5 + 2 * random.randint(0, 2)  # 5, 7 или 9
+    runs = [n - 1, n - 1, n - 1]
+    L = n - 3
+    while L > 0:
+        runs.append(L)
+        runs.append(L)
+        L = L - 2
+    dr = [0, 1, 0, -1]
+    dc = [1, 0, -1, 0]
+    r, c = 1, 1
+    path = [(r, c)]
+    for i in range(len(runs)):
+        d = i % 4
+        for j in range(runs[i]):
+            r += dr[d]
+            c += dc[d]
+            path.append((r, c))
+    app.field(n, n)
+    app.robot.start_pos(1, 1)
+    app.add_end_position(r, c)
+    walls_around(app, path, n, n)
+    for (m, n2) in path:
+        app.mark_cell_to_fill(m, n2)
     app.save_environment_to_memory()
 
 

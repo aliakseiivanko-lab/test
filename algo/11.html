@@ -496,6 +496,7 @@ function run(t){
 function runAll(){TB.forEach(function(t){run(t)})}
 function changed(){
   clearTimeout(timer);timer=setTimeout(function(){run()},250);
+  var t=TB[act];if(t&&t.done){t.done=false;$('tk-res').innerHTML='';updProg();markDone()}
   highlight();persist();
 }
 function goLink(t,h){
@@ -1962,7 +1963,7 @@ async function check(){
     addEventListener('message',on);document.body.appendChild(fr);fr.srcdoc=html+'\n'+harness(id,fns);
   });
   $('tk-chk').disabled=false;
-  if(!r){$('tk-res').innerHTML='<div class="bad">Не удалось проверить страницу. Убедитесь, что все теги и комментарии закрыты, а в скрипте нет бесконечного цикла.</div>';return}
+  if(!r){t.done=false;updProg();$('tk-res').innerHTML='<div class="bad">Не удалось проверить страницу. Убедитесь, что все теги и комментарии закрыты, а в скрипте нет бесконечного цикла.</div>';return}
   var n=r.filter(Boolean).length,h='';
   tk.k.forEach(function(c,i){h+='<div class="'+(r[i]?'ok':'bad')+'">'+(r[i]?'✔ ':'✘ ')+esc(c[0])+'</div>'});
   if(n===tk.k.length){t.done=true;h='<div class="ok">✔ Задание выполнено!</div>'+h;toast('Задание выполнено!')}

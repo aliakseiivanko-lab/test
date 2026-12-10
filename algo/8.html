@@ -1556,7 +1556,7 @@ function tabMenu(e,i){tm.innerHTML='';[['Закрыть вкладку',()=>clos
 addEventListener('mousedown',e=>{if(!tm.contains(e.target))hideTm()});addEventListener('keydown',e=>{if(e.key=='Escape')hideTm()});addEventListener('blur',hideTm);addEventListener('resize',hideTm);
 const saveF=()=>{const n=T[cur].n;dl(/\.\w+$/.test(n)?n:n+'.py',$('ta').value)};
 $('fo').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>newTab(f.name,t));e.target.value=''};
-$('ta').oninput=()=>{T[cur].t=$('ta').value;persist();acUpdate();hlRender()};
+$('ta').oninput=()=>{T[cur].t=$('ta').value;if(T[cur].done){T[cur].done=false;updProg()}persist();acUpdate();hlRender()};
 $('ta').onkeydown=e=>{if(acKey(e))return;if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'    ')}};
 addEventListener('keydown',e=>{if(e.key=='F5'){e.preventDefault();run()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){e.preventDefault();saveF()}});
 
@@ -1695,7 +1695,7 @@ async function check(){
    rows+=`<tr class="${g?'ok':'bad'}"><td>${i+1}</td><td>${esc(inp.join('\n'))}</td><td>${esc(e.o.trim())}</td><td>${esc(s.er?'Ошибка: '+s.er:s.o.trim())}</td><td>${g?'✔':'✘'}</td></tr>`}}
  finally{S.busy=false}
  $('tp').innerHTML='<div class="rh">Результат проверки: '+ok+' из '+tk.t.length+'</div><table class="rt"><tr><th>№</th><th>Ввод</th><th>Ожидается</th><th>У вас</th><th></th></tr>'+rows+'</table>';$('tp').classList.remove('hid');
- if(ok==tk.t.length){T[cur].done=true;updProg();stat('Задание выполнено!','green');msg('')}else{stat('Задание не выполнено','red');msg('Пройдено тестов: '+ok+' из '+tk.t.length+'. Сравните «Ожидается» и «У вас» в таблице.')}}
+ if(ok==tk.t.length){T[cur].done=true;updProg();stat('Задание выполнено!','green');msg('')}else{T[cur].done=false;updProg();stat('Задание не выполнено','red');msg('Пройдено тестов: '+ok+' из '+tk.t.length+'. Сравните «Ожидается» и «У вас» в таблице.')}}
 $('tk-chk').onclick=check;
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key=='Enter'){e.preventDefault();check()}});
 /* ---------- меню и панель инструментов ---------- */

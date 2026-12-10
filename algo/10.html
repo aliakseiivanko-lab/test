@@ -459,7 +459,7 @@ function tabMenu(e,i){tm.innerHTML='';[['Закрыть вкладку',()=>clos
 addEventListener('mousedown',e=>{if(!tm.contains(e.target))hideTm()});addEventListener('keydown',e=>{if(e.key=='Escape')hideTm()});addEventListener('blur',hideTm);addEventListener('resize',hideTm);
 const saveF=()=>{const n=T[cur].n;dl(/\.\w+$/.test(n)?n:n+'.py',$('ta').value)};
 $('fo').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>newTab(f.name,t));e.target.value=''};
-$('ta').oninput=()=>{T[cur].t=$('ta').value;persist();acUpdate();hlRender()};
+$('ta').oninput=()=>{T[cur].t=$('ta').value;if(T[cur].solved){T[cur].solved=false;refreshProgress()}persist();acUpdate();hlRender()};
 $('ta').onkeydown=e=>{if(acKey(e))return;const ta=$('ta');if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'    ')}else if(e.key=='Enter'&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&ta.selectionStart==ta.selectionEnd){const v=ta.value,p=ta.selectionStart,ln=v.slice(v.lastIndexOf('\n',p-1)+1,p);e.preventDefault();document.execCommand('insertText',false,'\n'+/^ */.exec(ln)[0]+(/:\s*$/.test(ln)?'    ':''))}};
 addEventListener('keydown',e=>{if(e.key=='F5'){e.preventDefault();run()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){e.preventDefault();saveF()}});
 
