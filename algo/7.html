@@ -1459,7 +1459,7 @@ async function check(src,code){const a=S.tofill.every(c=>S.fill.includes(c)),b=S
  let ex=null;
  if(p&&a&&b&&f&&S.task&&S.task.type!='custom'&&!/\binput\s*\(/.test(src||'')){ex=await trials(code);if(ex.stopped){stat('Выполнение остановлено','red');return}}
  if(p&&a&&b&&f&&(!ex||ex.ok)){S.done=true;updProg();stat('Задание выполнено!'+(ex&&ex.n>1?' (проверено на вариантах поля: '+ex.n+')':''),'green');msg('')}
- else{const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');
+ else{S.done=false;updProg();const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');
   if(!f)r.push('- В задании категории for основную часть команд нужно выполнять внутри цикла for (минимум 2 повторения)');
   if(ex&&ex.bad)r.push('- Решение работает не на всех вариантах поля. На другом варианте: '+ex.bad);
   msg('Задание не выполнено:\n'+r.join('\n'));stat('Задание не выполнено','red');if(S.task)resShow(true)}}
@@ -1582,7 +1582,7 @@ function pyrobFix(src){const ok=PYROB_OK(),L=src.split('\n');let err=null;
  return{code:L.join('\n'),err}}
 async function run(){
  if(S.busy)return;T[cur].t=$('ta').value;const pr=pyrobFix($('ta').value);let code=pre(pr.code);if(S.task&&S.task.type=='for')code=instrFor(code);
- S.stop=false;$('out').textContent='';msg('');S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];
+ S.stop=false;if(S.done){S.done=false;updProg()}$('out').textContent='';msg('');S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];
  if(pr.err){$('out').innerHTML+=`<span style="color:#c00">${esc('Ошибка в строке '+pr.err.ln+': '+pr.err.msg)}</span>`;stat('Ошибка выполнения','red');hl(pr.err.ln);return}
  try{if(S.task){reloadTask();stat('Задание '+S.task.type+S.task.num,'blue')}else stat('Задание не выбрано')}catch(e){toast('Ошибка: '+e)}
  draw();if(S.end!=null)showTarget();try{startDemo()}catch(e){console.error(e)}FS.d=0;FS.st=[];FS.ta=FS.fa=FS.it=0;try{Sk.builtins._it=Sk.importModule('robot_tasks',false,false).$d._it}catch(e){console.error(e)}S.run=true;S.busy=true;
