@@ -1181,19 +1181,13 @@ def while_task_6(app, input_value):
     app.save_environment_to_memory()
 
 def while_task_7(app, input_value):
-    # Коридор переменной длины: робот стоит у правой стены и идёт влево до стены, закрашивая клетки.
-    # Решается одним while без вложенных циклов, тело — «закрасить, шаг влево».
     app.clear_task()
-    length = random.randint(3, 10)
-    first = 2                    # первый столбец коридора
-    last = first + length - 1    # последний столбец коридора
-    app.field(5, last + 1)
-    app.robot.start_pos(3, last)
-    app.add_end_position(3, first)
-    cells = [(3, c) for c in range(first, last + 1)]
-    walls_around(app, cells, 5, last + 1)
-    for (m, n) in cells:
-        app.mark_cell_to_fill(m, n)
+    a=random.randint(2, 7)    
+    app.field(3, a+4)
+    app.robot.start_pos(1,1)
+    app.add_end_position(1,a+1)
+    for i in range(1,a+1):
+        app.add_wall("down", 1, i)
     app.save_environment_to_memory()
 
 def while_task_8(app, input_value):
@@ -1348,74 +1342,33 @@ def while_task_15(app, input_value):
         app.mark_cell_to_fill(n - i + 1, i)
     app.save_environment_to_memory()
 
-def while_task_16(app, input_value):
-    # Коридор-змейка: вправо до стены, шаг вниз, влево до стены, шаг вниз, снова вправо...
-    # Число рядов и их длина случайны. Закрасить весь коридор.
-    # Решение: один while + переменная направления, которая меняется при каждом шаге вниз.
-    app.clear_task()
-    k = random.randint(3, 5)  # число горизонтальных рядов
-    a = random.randint(4, 7)  # длина ряда
-    rows, cols = k + 2, a + 2
-    app.field(rows, cols)
-    app.robot.start_pos(2, 2)
-    if k % 2 == 1:
-        app.add_end_position(k + 1, a + 1)
-    else:
-        app.add_end_position(k + 1, 2)
-    for i in range(k):
-        r = 2 + i
-        # столбец, через который ряд i-1 соединяется с рядом i
-        if i % 2 == 1:
-            gate_in = a + 1
-        else:
-            gate_in = 2
-        # столбец, через который ряд i соединяется с рядом i+1
-        if i % 2 == 0:
-            gate_out = a + 1
-        else:
-            gate_out = 2
-        app.add_wall('left', r, 2)
-        app.add_wall('right', r, a + 1)
-        for c in range(2, a + 2):
-            app.mark_cell_to_fill(r, c)
-            if i == 0 or c != gate_in:
-                app.add_wall('up', r, c)
-            if i == k - 1 or c != gate_out:
-                app.add_wall('down', r, c)
+def while_task_16(app, input_value):   
+    a=random.randint(1, 4)
+    b=random.randint(2,8)    
+    app.field(8, 9)
+    app.robot.start_pos(1, 1)
+    app.add_end_position(8,9)
+    for i in range(1,b):
+        app.add_wall("down", a, i)
+    for i in range(b + 1,10):
+        app.add_wall("down", a, i)
+    
+
     app.save_environment_to_memory()
 
 
 def while_task_17(app, input_value):
-    # Каскад платформ: идти по платформе до её края, спрыгнуть вниз до следующей платформы,
-    # и так до последней. Закрасить весь путь робота.
-    # Решение: цепочка из одинаковых по смыслу while подряд (без вложенных, без переменных):
-    #   пока снизу стена - закрасить и шаг вправо;  пока снизу свободно - закрасить и шаг вниз.
-    # Последняя платформа упирается в край поля, поэтому ей нужно составное условие.
     app.clear_task()
-    k = 4  # число платформ
-    r = 1
-    c = 1
-    path = []
-    for i in range(k):
-        length = random.randint(2, 3)
-        last = (i == k - 1)
-        for j in range(length):
-            app.add_wall('down', r, c + j)
-        for j in range(length + (0 if last else 1)):
-            path.append((r, c + j))
-        if last:
-            c = c + length - 1
-        else:
-            c = c + length
-            drop = random.randint(2, 3)
-            for j in range(1, drop + 1):
-                path.append((r + j, c))
-            r = r + drop
-    app.field(r, c)
-    app.robot.start_pos(1, 1)
-    app.add_end_position(r, c)
-    for (m, n) in list(set(path)):
-        app.mark_cell_to_fill(m, n)
+    a=random.randint(2, 7)
+    b=random.randint(1,a)
+    app.field(5, a+4)
+    app.robot.start_pos(3,b+2)
+    app.add_end_position(3,2)
+    for i in range(3,a+3):
+        app.add_wall("down", 3, i)
+        app.mark_cell_to_fill(3,i)
+
+
     app.save_environment_to_memory()
 
 
@@ -1446,47 +1399,18 @@ def while_task_18(app, input_value):
     app.save_environment_to_memory()
 
 def while_task_19(app, input_value):
-    # Три стены-перегородки с проходами в разных местах. Проходы заранее неизвестны:
-    # первый ниже старта, второй выше первого, третий ниже второго.
-    # Закрасить весь путь робота до правого края поля.
-    # Решение: пока справа свободно - вправо; пока справа стена - вниз (или вверх, смотря где проход).
-    # Всё это цепочка while подряд, без вложенных циклов и без if.
+    # Вертикальная стена с проходом, а справа от неё полоса сверху. Положение прохода,
+    # стены и полосы (на 1, 2 или 3 клетки правее) случайно. Нужно попасть в правый нижний угол.
+    # Решение: цепочка while подряд, без if, for и вложенных циклов.
     app.clear_task()
-    rows = 9
-    start_row = 5
-    d1 = random.randint(7, 9)
-    d2 = random.randint(1, 3)
-    d3 = random.randint(6, 8)
-    c1 = random.randint(3, 4)
-    c2 = c1 + random.randint(2, 3)
-    c3 = c2 + random.randint(2, 3)
-    w = c3 + random.randint(2, 3)
-    app.field(rows, w)
-    app.robot.start_pos(start_row, 1)
-    app.add_end_position(d3, w)
-    walls = [(c1, d1), (c2, d2), (c3, d3)]
-    for (col, door) in walls:
-        for rr in range(1, rows + 1):
-            if rr != door:
-                app.add_wall('right', rr, col)
-                app.add_wall('left', rr, col + 1)
-    path = []
-    for cc in range(1, c1 + 1):
-        path.append((start_row, cc))
-    for rr in range(start_row, d1 + 1):
-        path.append((rr, c1))
-    for cc in range(c1, c2 + 1):
-        path.append((d1, cc))
-    for rr in range(d2, d1 + 1):
-        path.append((rr, c2))
-    for cc in range(c2, c3 + 1):
-        path.append((d2, cc))
-    for rr in range(d2, d3 + 1):
-        path.append((rr, c3))
-    for cc in range(c3, w + 1):
-        path.append((d3, cc))
-    for (m, n) in list(set(path)):
-        app.mark_cell_to_fill(m, n)
+    a=random.randint(2, 7)
+    app.field(5, a+3)
+    app.robot.start_pos(3,2)
+    app.add_end_position(3,a+1)
+    for i in range(2,a+1):
+        app.add_wall('right',3,i)
+        app.mark_cell_to_fill(3,i)
+    
     app.save_environment_to_memory()
 
 
