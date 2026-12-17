@@ -48,7 +48,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:14px}
 .theme-btn .sun{display:none}
 :root[data-theme="dark"] .theme-btn .sun{display:block}
 :root[data-theme="dark"] .theme-btn .moon{display:none}
-@media (max-width:480px){.home-btn{padding:0 12px}.home-btn span{display:none}}
+@media (max-width:480px){.home-btn{padding:0 12px}.home-btn span{display:none}.scene .robot{width:64px;height:75px}}
 /* ---------- оверлей перехода ---------- */
 .ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(255,247,230,.97);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
 :root[data-theme="dark"] .ov{background:rgba(21,24,41,.97)}
@@ -127,6 +127,33 @@ button{font:inherit;cursor:pointer;border:0;border-radius:14px}
 .tbl div{display:flex;gap:10px;padding:6px 10px;border-radius:10px;border:2px solid transparent;font-size:15px}
 .tbl div.me{border-color:var(--accent);background:var(--glow);font-weight:800}
 .tbl span:first-child{min-width:52px}
+/* поле робота — как на чертеже: белые клетки, серая сетка, толстые чёрные стены, номера строк и столбцов */
+.fw{display:grid;grid-template-columns:22px max-content;grid-template-rows:20px auto;width:max-content;max-width:100%;margin-top:6px;overflow-x:auto;color:var(--text)}
+.fw .cols{grid-column:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:1px;padding:0 3px}
+.fw .rows{grid-row:2;display:grid;grid-template-rows:repeat(var(--h,4),34px);gap:1px;padding:3px 0}
+.fw .cols b,.fw .rows b{display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1}
+.field{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:1px;background:#aeb4bf;padding:0;border:3px solid #111;border-radius:0;width:max-content;box-sizing:content-box}
+.field i{width:34px;height:34px;background:#fff;display:grid;place-items:center;position:relative}
+.field i.goal::before{content:"";width:12px;height:12px;background:#0a8a0a}
+.field i.full{background:#fff}
+.field i.full::before{content:"";background:#0a8a0a;width:30px;height:30px}
+.field i.target::after{content:"";position:absolute;left:5px;top:6px;width:5px;height:5px;background:#111}
+.field i.bot.goal::before,.field i.bot.full::before{opacity:.55}
+.field i.bot::after{content:"";position:absolute;inset:1px;width:auto;height:auto;z-index:2;animation:drive var(--ms,0s) ease-in-out;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='none' stroke='%23374852' stroke-width='1.6' stroke-linecap='round'><path d='M16 5.5a6 6 0 0 1 8 0'/><path d='M13.5 2.5a10 10 0 0 1 13 0'/></g><circle cx='20' cy='24' r='15' fill='%23cfdde6' stroke='%23374852' stroke-width='2.4'/><path d='M7 22.5c4-1.6 7-1.6 10 0M23 22.5c3-1.6 6-1.6 10 0' fill='none' stroke='%23374852' stroke-width='1.6' stroke-linecap='round'/><circle cx='20' cy='20.5' r='3.2' fill='%235b7684' stroke='%23374852' stroke-width='1.6'/><circle cx='20' cy='20.5' r='1' fill='%23e8f1f5'/><rect x='16.5' y='27' width='7' height='7' rx='3.5' fill='%23dfe9ef' stroke='%23374852' stroke-width='1.6'/><circle cx='20' cy='30.5' r='1.5' fill='%235b7684'/></svg>") center/contain no-repeat}
+@keyframes drive{from{transform:translate(var(--dx,0px),var(--dy,0px))}}
+@media (prefers-reduced-motion:reduce){.field i.bot::after{animation:none!important}}
+.btn:disabled{opacity:.55;cursor:wait}
+.verdict{font-weight:800;font-size:17px;border-radius:10px;padding:8px 12px;margin-bottom:8px;white-space:normal}
+.verdict.yes{background:#8dffb0;color:#063b1c}
+.verdict.no{background:#ffb3b3;color:#5c0a0a}
+.ba{display:flex;flex-wrap:wrap;column-gap:22px}
+.ba>div{min-width:0;max-width:100%}
+.play{margin-top:12px}
+.ln{display:block;border-radius:6px;padding:0 6px;border-left:4px solid transparent;min-height:1.5em}
+.ln.now{background:#ffd166;color:#1d2233;border-left-color:#ff7a1a;font-weight:800}
+.why{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--glow);font-weight:800;min-height:48px;overflow-wrap:anywhere}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ctl .btn{padding:11px 8px}
 /* menu */
 .hero{display:flex;align-items:center;gap:8px;margin:8px 0 18px}
 .hero h1{font-size:30px}
@@ -147,26 +174,40 @@ button{font:inherit;cursor:pointer;border:0;border-radius:14px}
 .dots i.on{background:var(--accent)}
 .dots i.now{background:var(--good)}
 .scene{display:flex;align-items:flex-end;gap:6px;margin:10px 0 14px}
-.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;flex:1;min-height:84px;margin-bottom:34px;overflow-wrap:anywhere}
+.scene .robot{width:88px;height:103px}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;flex:1;min-height:150px;margin-bottom:34px;overflow-wrap:anywhere}
 .bubble::before{content:"";position:absolute;left:-10px;bottom:18px;border:8px solid transparent;border-right:10px solid var(--line);border-left:0}
 .bubble.bad{border-color:var(--bad)}
 .bubble.ok{border-color:var(--good)}
 .bubble.bad::before{border-right-color:var(--bad)}
 .bubble.ok::before{border-right-color:var(--good)}
+.bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--glow);padding:1px 6px;border-radius:6px;font-weight:800;font-size:.9em;white-space:pre-wrap;overflow-wrap:anywhere}
 pre{margin:0;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:16px;white-space:pre-wrap;word-break:break-word}
 .code{background:var(--code);color:var(--code-t);border-radius:14px;padding:12px 14px}
 .out{background:#000;color:#8dffb0;border-radius:14px;padding:10px 14px;margin-top:8px;min-height:44px}
 .out.err{color:#ff9a9a}
 .out .hint{color:#ffd166;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px}
 .lab{font-size:14px;color:var(--muted);font-weight:700;margin:12px 0 4px}
-.task{background:var(--glow);border-radius:14px;padding:12px 14px;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere}
+.task{background:var(--glow);border-radius:14px;padding:12px 14px;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere;white-space:pre-line;line-height:1.45;font-size:16px}
+.task b{display:inline;font-weight:900}
+.task code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--card);padding:1px 6px;border-radius:6px;font-weight:800;font-size:.94em;white-space:nowrap}
+.bubble b{font-weight:900}
 .cat small.pr{display:block;margin-top:3px;font-weight:700}.bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.bar b{display:block;height:100%;background:#2ecc71;border-radius:3px}
 .keys{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .keys button{background:var(--card);color:var(--text);border:2px solid var(--line);padding:6px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
-textarea{width:100%;min-height:110px;resize:vertical;background:var(--code);color:var(--code-t);border:2px solid transparent;border-radius:14px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}
+textarea{width:100%;min-height:110px;max-height:70vh;resize:vertical;overflow-y:auto;background:var(--code);color:var(--code-t);border:2px solid transparent;border-radius:14px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}
 textarea:focus{border-color:var(--accent);outline:0}
 .row{display:grid;gap:10px;margin-top:12px}
 .stars{font-size:44px;text-align:center;margin:8px 0}
+.send{background:var(--glow);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;margin:12px 0}
+.send .lab{margin-top:0;color:var(--text)}
+.sf{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:8px 0 10px}
+.sf input{width:100%;min-width:0;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-weight:700}
+.sf input:focus{border-color:var(--accent);outline:0}
+.smsg{margin-top:8px;font-weight:700;font-size:15px}
+.smsg.bad{color:var(--bad)}.smsg.ok{color:var(--good);font-size:17px;margin:0}
+.send pre{margin:8px 0;font-size:14px}
+@media(max-width:420px){.sf{grid-template-columns:1fr}}
 </style>
 <style id="bip-theme-css">
 /* Школа робота Бипа — общая тема: тетрадь в клетку + наклейки. Подключается ПОСЛЕДНЕЙ, перекрывая старые стили. */
@@ -239,7 +280,7 @@ h2{font-size:clamp(1.2rem,3vw,1.7rem)}
 .btn,.send .btn{background:var(--accent);color:var(--accent-t);border:2.5px solid var(--edge);border-radius:14px;box-shadow:4px 4px 0 var(--edge)}
 .btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--edge)}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
-.btn.good{background:var(--good);color:#1d2233}
+.btn.good{background:#3ddc84;color:#10251a}
 .btn.sec{background:var(--card);color:var(--text)}
 .navbtn{background:var(--accent);color:var(--accent-t);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
 .navbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
@@ -250,6 +291,221 @@ select{border:2px solid var(--edge);border-radius:12px}
 .ov-bar{height:14px;background:var(--card)}.ov-bar span{background:var(--accent)}
 footer{border-top:2.5px solid var(--edge);text-align:left}
 .ov{background:color-mix(in srgb,var(--bg) 96%,transparent)}
+</style>
+<style>
+/* раскладка на компьютере: страница в один экран, контент прокручивается внутри панели */
+@media (min-width:900px){
+ body:has(#lesson:not(.hide)){overflow:hidden}
+ body:has(#lesson:not(.hide)) main{max-width:1240px;padding:12px 24px}
+ #lesson:not(.hide){display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:0;align-items:start;height:calc(100vh - 24px);height:calc(100dvh - 24px)}
+ #lesson .top{grid-column:1/-1;grid-row:1;gap:10px;margin-bottom:2px}
+ #lesson .dots{min-width:0}
+ #lesson .side{grid-column:1;grid-row:2;align-self:start;display:flex;flex-direction:column;gap:12px;min-width:0}
+ #lesson .scene{margin:0;align-items:flex-start;gap:8px;min-width:0}
+ #lesson .scene .robot{width:72px;height:84px}
+ #lesson .scene .bubble{min-height:150px;margin-bottom:0;padding:10px 12px;font-size:15px;line-height:1.4}
+ #lesson .meter{margin:0;padding-left:80px;min-width:0}
+ #lesson #panel{grid-column:2;grid-row:2;align-self:start;display:flex;flex-direction:column;max-height:100%;min-height:0;overflow:hidden}
+ #panel>.panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding-right:8px}
+ #panel>.row{flex:none;margin-top:10px}
+ .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+ .work.demo{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+ .work.one{grid-template-columns:minmax(0,1fr)}
+ .work>.work-col{min-width:0}
+ #panel .task{padding:10px 12px;font-size:15px;margin-bottom:10px}
+ #panel textarea{min-height:90px;max-height:180px}
+ #panel .lab{margin:8px 0 4px}
+ #panel .out{min-height:64px;padding:8px 12px}
+ #panel .keys{margin:0 0 8px;gap:5px}
+ #panel .keys button{padding:5px 9px;font-size:14px}
+ #panel .ba{column-gap:16px;row-gap:8px}
+ #panel .ba>div{min-width:0}
+ #panel .why{margin-top:6px;padding:8px 12px;min-height:64px}
+ #panel .ctl{margin-top:8px}
+ #panel .play{margin-top:8px}
+ #panel .notes{gap:4px}
+ #panel .notes li{padding:6px 10px}
+ #panel .ba,#panel .notes,#panel .code,#panel .out{max-width:100%}
+ .res h2{margin-bottom:4px}
+ .big b{font-size:34px}
+ .gauge{margin:8px 6px 12px}
+ .gl{margin:-8px 6px 10px}
+}
+</style>
+<style id="bip-lesson-ui">
+/* шапка урока и счётчик шагов */
+.step-nav{display:flex;align-items:center;gap:10px;flex:1;min-width:0;max-width:680px;margin:0 auto}
+.step-count{flex:none;min-width:42px;color:var(--muted);font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+#lesson .lesson-id{min-width:0;margin:12px 4px 0}
+.lesson-kicker{display:inline-block;max-width:100%;padding:2px 9px;border:2px solid var(--edge);border-radius:8px;background:var(--accent2);color:#1d2233;font-size:11px;font-weight:800;line-height:1.5;letter-spacing:.05em;text-transform:uppercase}
+#lesson .lesson-id h1{margin:8px 0 4px;font-family:var(--display)!important;font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:700;line-height:1.15;color:var(--text)}
+#lesson .lesson-id p{margin:0;color:var(--muted);font-size:14px;font-weight:700;line-height:1.45}
+
+/* кнопки пошаговой демонстрации */
+#panel .ctl.demo-ctl{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#panel .ctl .demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;padding:11px 12px;line-height:1.25;white-space:nowrap}
+#panel .ctl .demo-btn .demo-ico{display:grid;place-items:center;width:19px;height:19px;flex:none}
+#panel .ctl .demo-btn svg{display:block;width:19px;height:19px;flex:none}
+#panel .ctl .demo-run{background:var(--card);color:var(--text)}
+#panel .ctl .demo-step{background:var(--card);color:var(--text)}
+#panel .ctl .demo-run .demo-ico svg{display:none}
+#panel .ctl .demo-run[data-state="run"] .ico-play,
+#panel .ctl .demo-run[data-state="continue"] .ico-play,
+#panel .ctl .demo-run[data-state="pause"] .ico-pause,
+#panel .ctl .demo-run[data-state="replay"] .ico-replay{display:block}
+#panel .ctl .demo-run[data-state="pause"]{background:var(--accent2);color:#1d2233}
+
+/* демонстрация без кода: поле крупным планом */
+#lesson .work.field-stage{grid-template-columns:minmax(0,1fr);justify-items:center}
+#lesson .work.field-stage>.work-col{max-width:100%;min-width:0}
+#lesson .work.field-stage .work-col>.lab{text-align:center}
+#lesson .work.field-stage .fw{--stage-cell:clamp(38px,6.2vw,74px);--wall:calc(var(--stage-cell)/18);grid-template-columns:24px max-content;grid-template-rows:22px auto;margin:0 auto}
+#lesson .work.field-stage .fw .cols{grid-template-columns:repeat(var(--w,5),var(--stage-cell))}
+#lesson .work.field-stage .fw .rows{grid-template-rows:repeat(var(--h,4),var(--stage-cell))}
+#lesson .work.field-stage .fw .cols b,#lesson .work.field-stage .fw .rows b{font-size:12px}
+#lesson .work.field-stage .field{grid-template-columns:repeat(var(--w,5),var(--stage-cell))}
+#lesson .work.field-stage .field i{width:var(--stage-cell);height:var(--stage-cell)}
+#lesson .work.field-stage .field i.goal::before{width:calc(var(--stage-cell)*.3);height:calc(var(--stage-cell)*.3)}
+#lesson .work.field-stage .field i.full::before{width:calc(var(--stage-cell)*.8);height:calc(var(--stage-cell)*.8)}
+#lesson .work.field-stage .field i.target::after{left:calc(var(--stage-cell)*.16);top:calc(var(--stage-cell)*.18);width:calc(var(--stage-cell)*.16);height:calc(var(--stage-cell)*.16)}
+
+/* задание: компактные поля и порядок колонок на широком экране */
+#panel .work.task-work .field i{width:30px;height:30px}
+#panel .work.task-work .field{grid-template-columns:repeat(var(--w,5),30px)}
+#panel .work.task-work .fw .cols{grid-template-columns:repeat(var(--w,5),30px)}
+#panel .work.task-work .fw .rows{grid-template-rows:repeat(var(--h,4),30px)}
+@media (min-width:1160px){
+ #panel .work.task-work:not(.one){grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr)}
+ #panel .work.task-work:not(.one)>.work-col:first-child{order:2}
+ #panel .work.task-work:not(.one)>.work-col:last-child{order:1}
+}
+
+/* экран результата */
+#panel>.res{padding:16px}
+.result-hero{padding:2px 0 12px;text-align:center}
+.result-hero .stars{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 6px;font-size:0}
+.star{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;color:var(--line)}
+.star svg{display:block;width:100%;height:100%;fill:currentColor}
+.star.is-on{color:#ffb020}
+.result-kicker{display:block;margin-bottom:4px;color:var(--muted);font-size:11px;font-weight:800;line-height:1.4;letter-spacing:.09em;text-transform:uppercase}
+.result-hero h2{margin:0}
+.result-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;margin:0 0 14px}
+.stat-card{min-width:0;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.stat-label{color:var(--muted);font-size:11px;font-weight:800;line-height:1.4;letter-spacing:.05em;text-transform:uppercase}
+.stat-card .big{margin:6px 0 0;color:var(--muted);font-size:13px;font-weight:700;text-align:left}
+.stat-card .big b{display:inline-block;color:var(--text);font-family:var(--display)!important;font-size:40px;font-weight:700;line-height:1;vertical-align:baseline}
+.stat-card .big small{margin-left:5px;color:var(--muted);font-size:13px;font-weight:700}
+.stat-card .gl{margin:-12px 6px 0;font-size:12px}
+.best-line{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line);color:var(--muted);font-size:12px;font-weight:700;line-height:1.5}
+.best-line strong{color:var(--text);font-weight:800}
+.result-section{margin:0 0 12px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.section-head h3{margin:0;color:var(--text);font-family:var(--display)!important;font-size:14px;font-weight:700;line-height:1.35}
+.section-head>span{color:var(--muted);font-size:12px;font-weight:700}
+.chips .mistake-chip{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.chips .mistake-chip .chip-name,.chips .mistake-chip .chip-val{display:inline;padding:0;border:0;border-radius:0;background:transparent}
+.chips .mistake-chip .chip-name{color:var(--muted);font-weight:700}
+.chips .mistake-chip .chip-val{font-weight:800}
+.chips .mistake-chip.is-clean{border-color:var(--good);color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--card))}
+.chips .mistake-chip.is-clean .chip-name{color:inherit;opacity:.8}
+.grades{margin:0 0 8px;border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.grades summary{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--text);font-size:14px;font-weight:800;line-height:1.4;cursor:pointer;list-style:none;user-select:none}
+.grades summary::-webkit-details-marker{display:none}
+.grades summary::after{content:"+";order:2;flex:none;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;background:var(--bg);color:var(--muted);font-size:16px;font-weight:800;line-height:1}
+.grades[open] summary::after{content:"–";background:var(--glow);color:var(--text)}
+.grades .summary-note{margin-left:auto;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.grades .tbl{padding:8px;border-top:2px dashed var(--line)}
+.tbl .tbl-row{align-items:center;gap:8px}
+.tbl .tbl-row .tbl-range{flex:none;min-width:52px;font-size:13px;font-weight:800}
+.tbl .tbl-row .tbl-stars{display:inline-flex;align-items:center;gap:1px;flex:none}
+.tbl .tbl-row .tbl-stars .star{width:13px;height:13px;min-width:0;color:var(--line)}
+.tbl .tbl-row .tbl-stars .star.is-on{color:#ffb020}
+.tbl .tbl-row .tbl-name{flex:1;min-width:0}
+.tbl .tbl-row .tbl-mark{flex:none;color:var(--accent);font-size:10px;font-weight:800;line-height:1.4;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+
+/* отправка результата */
+.send-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.send-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--accent)}
+.send-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.send-title{font-family:var(--display)!important;font-size:15px;font-weight:700;line-height:1.35}
+.send-desc{margin:4px 0 0;color:var(--muted);font-size:13px;font-weight:700;line-height:1.45}
+.send-head .smsg{margin:4px 0 0}
+.send .sf{margin:0 0 10px}
+.sf-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sf-field>span{color:var(--muted);font-size:12px;font-weight:800;line-height:1.35}
+.send-done{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.send-done .send-head{margin-bottom:0}
+.send-done .send-icon{border-color:var(--good);color:var(--good)}
+
+@media (max-width:520px){
+ .result-grid{grid-template-columns:1fr}
+ #panel .ctl.demo-ctl{grid-template-columns:1fr}
+}
+@media (max-width:440px){.step-count{display:none}}
+@media (min-width:900px){
+ #lesson .lesson-id{margin:0;padding:2px 4px 0}
+ #lesson .side{align-self:stretch;max-height:100%;min-height:0;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ #lesson .side>*{flex:none}
+ #lesson #panel>.res{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 8px 16px 16px;scrollbar-gutter:stable}
+}
+</style>
+<style id="bip-lesson-72">
+/* структура урока как в 72: шапка-панель, сцена-карточка и карточки задания */
+.top{padding:8px 10px;border:2.5px solid var(--edge);border-radius:18px;background:var(--card);box-shadow:4px 4px 0 var(--edge)}
+#lesson .scene{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow:hidden;width:100%;min-width:0;margin:0;padding:18px 16px 16px;border:2.5px solid var(--edge);border-radius:24px;background:radial-gradient(75% 65% at 18% 2%,rgba(255,122,26,.34) 0%,transparent 60%),radial-gradient(65% 65% at 100% 100%,rgba(85,102,212,.25) 0%,transparent 62%),linear-gradient(160deg,#1d2233 0%,#11162b 100%);box-shadow:5px 5px 0 var(--edge)}
+#lesson .scene .robot{position:relative;z-index:1;width:92px;height:108px;flex:none;margin-left:4px;filter:drop-shadow(0 16px 18px rgba(0,0,0,.4)) drop-shadow(0 0 26px rgba(255,138,63,.18))}
+#lesson .scene .bubble{position:relative;z-index:1;flex:none;width:100%;min-height:128px;margin:0;padding:16px;border:2.5px solid var(--edge);border-radius:22px;background:rgba(255,255,255,.97);color:#1d2233;box-shadow:4px 4px 0 var(--edge);font-size:14px;font-weight:500;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2)}
+#lesson .scene .bubble::before{content:"";position:absolute;left:16px;top:-6px;bottom:auto;width:14px;height:14px;border:0;border-radius:3px 0 0 0;background:rgba(255,255,255,.97);transform:rotate(45deg)}
+#lesson .scene .bubble.ok{border-color:var(--good);background:#f4fcf7}
+#lesson .scene .bubble.ok::before{border:0;background:#f4fcf7}
+#lesson .scene .bubble.bad{border-color:var(--bad);background:#fff7f7}
+#lesson .scene .bubble.bad::before{border:0;background:#fff7f7}
+#lesson .scene .bubble b{color:#111d35}
+#lesson .scene .bubble code{border:0;border-radius:6px;background:#fff0e2;color:#a64b00;font-weight:600}
+#lesson .meter{display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:10px 12px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--muted);font-size:12px;font-weight:700;line-height:1.4;box-shadow:none}
+#lesson .meter>span{white-space:nowrap}
+#lesson .meter div{flex:1;height:8px;min-width:40px;border:2px solid var(--edge);border-radius:999px;background:var(--line);overflow:hidden}
+#lesson .meter i{border-radius:inherit}
+
+#panel{min-width:0;margin-top:14px;padding:16px;border:2.5px solid var(--edge);border-radius:22px;background:var(--card);box-shadow:6px 6px 0 var(--edge);container-type:inline-size}
+#panel .task{margin:0 0 12px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;font-size:14.5px;line-height:1.55}
+#panel .work{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin:0}
+#panel .work>.work-col{display:flex;flex-direction:column;min-width:0;padding:14px;border:2px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:none}
+#panel .work-col>.lab:first-child,#panel .ba .lab{margin-top:0;margin-bottom:7px}
+#panel .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+#panel .row .btn{flex:1 1 160px;width:auto;min-width:0}
+#panel>.res{border:0;border-radius:0;background:transparent;box-shadow:none}
+
+@container (min-width:760px){
+ #panel .work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #panel .work.demo{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr)}
+ #panel .work.one{grid-template-columns:minmax(0,1fr)}
+ #panel .work.task-work:not(.one){grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr)}
+ #panel .work.task-work:not(.one)>.work-col:first-child{order:2}
+ #panel .work.task-work:not(.one)>.work-col:last-child{order:1}
+}
+
+@media (min-width:900px){
+ body:has(#lesson:not(.hide)) main{max-width:1320px;padding:18px 24px}
+ #lesson:not(.hide){grid-template-columns:minmax(290px,344px) minmax(0,1fr);column-gap:24px;row-gap:14px;height:calc(100dvh - 36px)}
+ #lesson .top{grid-column:1/-1;grid-row:1;gap:10px;margin:0}
+ #lesson .side{grid-column:1;grid-row:2;align-self:stretch;display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;max-height:100%;overflow-y:auto;padding:2px 4px 6px 2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ #lesson .side>*{flex:none}
+ #lesson #panel{grid-column:2;grid-row:2;align-self:stretch;display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden;margin:0;padding:22px 22px 18px;border-radius:26px}
+ #lesson #panel>.panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:8px;padding-bottom:2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ #lesson #panel>.row{flex:none;margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+ #lesson #panel>.res{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ #lesson #panel>.panel-body:has(>.work.demo){display:flex;flex-direction:column}
+ #lesson #panel>.panel-body>.work.demo{margin-block:auto}
+ #lesson #panel>.panel-body>.work.demo.field-stage{flex:1 1 auto;margin-block:0;align-items:stretch;justify-items:stretch}
+ #lesson #panel>.panel-body>.work.demo.field-stage>.work-col{flex:1;justify-content:center;padding:28px;border-radius:24px;background:radial-gradient(var(--line) 1.2px,transparent 1.3px) 0 0/22px 22px,radial-gradient(80% 80% at 50% 50%,color-mix(in srgb,var(--glow) 58%,var(--bg)) 0%,var(--bg) 75%)}
+}
+@media (min-width:900px) and (max-width:1120px){
+ #lesson:not(.hide){grid-template-columns:296px minmax(0,1fr);column-gap:18px}
+}
+@media (max-width:899px){
+ #lesson .top{position:sticky;top:10px}
+}
 </style>
 </head>
 <body>
@@ -272,12 +528,19 @@ footer{border-top:2.5px solid var(--edge);text-align:left}
 </section>
 
 <section id="lesson" class="hide">
-  <div class="top"><button class="ghost" id="back" aria-label="В меню">‹ Меню</button><button class="navbtn" id="prev" aria-label="Назад" title="Назад">‹</button><div class="dots" id="dots"></div><button class="navbtn" id="fwd" aria-label="Вперёд" title="Вперёд">›</button><button class="theme-btn sm" id="themeBtn2" type="button" aria-label="Переключить тему" title="Светлая / тёмная тема">
+  <div class="top"><button class="ghost" id="back" aria-label="В меню">‹ Меню</button><div class="step-nav"><button class="navbtn" id="prev" aria-label="Назад" title="Назад">‹</button><div class="dots" id="dots"></div><span class="step-count" id="stepCount">1 / 9</span><button class="navbtn" id="fwd" aria-label="Вперёд" title="Вперёд">›</button></div><button class="theme-btn sm" id="themeBtn2" type="button" aria-label="Переключить тему" title="Светлая / тёмная тема">
     <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
     <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
   </button></div>
-  <div class="scene"><div class="robot idle" id="r1"></div><div class="bubble" id="bubble"></div></div>
-  <div class="meter"><span id="mlab">Бип спокоен</span><div><i id="mfill"></i></div></div>
+  <div class="side">
+    <div class="lesson-id">
+      <span class="lesson-kicker" id="lessonKicker">Урок 1 из 4 · strings</span>
+      <h1 id="lessonTitle">Что такое строка</h1>
+      <p id="lessonDesc">Кавычки, + и *, len, f-строки</p>
+    </div>
+    <div class="scene"><div class="robot idle" id="r1"></div><div class="bubble" id="bubble"></div></div>
+    <div class="meter"><span id="mlab">Бип спокоен</span><div><i id="mfill"></i></div></div>
+  </div>
   <div id="panel"></div>
 </section>
 </main>
@@ -405,7 +668,7 @@ function run(code,inputs){
   while(p<L.length&&L[p].ind===ind){const l=L[p],k=l.t.match(/^(if|elif|else)\b/);
    if(!k||(first?k[1]!=='if':k[1]==='if'))break;
    const m=l.t.match(/^(if|elif|else)\b\s*(.*?)\s*:$/);
-   if(!m)throw Error(`Строка ${l.n}: в конце строки с ${k[1]} нужно двоеточие :`);
+   if(!m)throw Error(`Строка ${l.n}: ошибка — не хватает двоеточия.`);
    if(m[1]!=='else'&&!m[2])throw Error(`Строка ${l.n}: после ${m[1]} нужно условие.`);
    let c=true;if(m[1]!=='else'&&!taken){try{c=truthy(expr(m[2],v,io))}catch(e){throw Error(`Строка ${l.n}: ${e.message}`)}}
    p++;if(!(p<L.length&&L[p].ind>ind))throw Error(`Строка ${l.n}: после двоеточия нужна строка с отступом — 4 пробела слева.`);
@@ -413,7 +676,11 @@ function run(code,inputs){
  let ticks=0;
  function loop(ind){const l=L[p],w=l.t.match(/^while\b\s*(.*?)\s*:$/),f=l.t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+range\((.*)\)\s*:$/),g=l.t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+(.+?)\s*:$/);
   const E=x=>Error(`Строка ${l.n}: ${x}`);
-  if(!w&&!g)throw E(/^while/.test(l.t)?'в конце строки с while нужно двоеточие :':'цикл пиши так: for i in range(5):');
+  if(!w&&!g){
+   const plus=l.t+':';
+   if(plus.match(/^while\b\s*(.*?)\s*:$/)||plus.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+range\((.*)\)\s*:$/)||plus.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+(.+?)\s*:$/))throw Error(`Строка ${l.n}: ошибка — не хватает двоеточия.`);
+   throw E(/^while/.test(l.t)?'в конце строки с while нужно двоеточие :':'цикл пиши так: for i in range(5):');
+  }
   if(w&&!w[1])throw E('после while нужно условие.');
   const s0=p+1;if(!(s0<L.length&&L[s0].ind>ind))throw E('после двоеточия нужна строка с отступом — 4 пробела слева.');
   const bi=L[s0].ind;let e=s0;while(e<L.length&&L[e].ind>=bi)e++;
@@ -609,38 +876,52 @@ const GR=[[0,5,'0','Идеальный программист','Ни разу н
 function finish(){const gi=GR.findIndex(x=>total<=x[0]),g=GR[gi];
  let best=null;try{const b=localStorage.getItem('str'+LV+'best');best=b===null?null:+b;if(best===null||total<best){best=total;localStorage.setItem('str'+LV+'best',String(best))}localStorage.setItem('str'+LV,'1')}catch(e){}
  D[LV]=true;mood(total<=5?'happy':'idle');meter(0);say(g[4],'ok');
- const chips=STEPS.map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null).map((n,i)=>`<span>${i+1}: ${n?(n<3?'😠':'🤬'):'😊'} ${n}</span>`).join('');
- $('#panel').innerHTML=`<div class="res"><div class="stars">${'⭐'.repeat(g[1])}${'☆'.repeat(5-g[1])}</div><h2>${g[3]}</h2>
- <div class="lab">Счётчик злости Бипа</div>
- <div class="big">Ошибок за уровень<b>${total}</b></div>
- <div class="gauge"><i style="left:${Math.min(total,20)*5}%"></i></div>
- <div class="gl"><span>Спокоен</span><span>В ярости</span></div>
- <div class="lab">Ошибок в каждом задании</div><div class="chips">${chips}</div>
- <div class="lab">Твой рекорд: ${best===null?total:best} ${best===total?'— это он!':''}</div>
- <div class="lab">Как ставятся звёзды</div>
- <div class="tbl">${GR.map((x,i)=>`<div class="${i===gi?'me':''}"><span>${x[2]}</span><span>${'⭐'.repeat(x[1])}</span><span>${x[3]}</span></div>`).join('')}</div>
- <div class="row"><button class="btn" id="again">Пройти заново и разозлить Бипа меньше</button><button class="btn good" id="home">В меню</button></div></div>`;
+ const star=on=>`<span class="star${on?' is-on':''}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.82 5.72 6.31.92-4.57 4.45 1.08 6.29L12 17.21l-5.64 2.97 1.08-6.29L2.87 9.44l6.31-.92L12 2.8z"/></svg></span>`;
+ const stars=n=>Array.from({length:5},(_,i)=>star(i<n)).join('');
+ const tasks=STEPS.map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null),clean=tasks.filter(x=>!x).length;
+ const chips=tasks.map((n,i)=>`<span class="mistake-chip${n===0?' is-clean':''}"><span class="chip-name">Задание ${i+1}</span><span class="chip-val">${n===0?'без ошибок':n===1?'1 ошибка':n<5?`${n} ошибки`:`${n} ошибок`}</span></span>`).join('');
+ const tbl=GR.map((x,i)=>`<div class="tbl-row${i===gi?' me':''}"><span class="tbl-range">${x[2]}</span><span class="tbl-stars">${stars(x[1])}</span><span class="tbl-name">${x[3]}</span><span class="tbl-mark">${i===gi?'Твой результат':''}</span></div>`).join('');
+ $('#panel').innerHTML=`<div class="res"><div class="result-hero"><div class="stars" aria-label="Оценка: ${g[1]} из 5">${stars(g[1])}</div><span class="result-kicker">Урок ${LV} пройден</span><h2>${g[3]}</h2></div>
+
+ <div class="result-grid">
+  <div class="stat-card errors-card"><div class="stat-label">Ошибок за уровень</div><div class="big"><b>${total}</b></div><div class="gauge"><i style="left:${Math.min(total,20)*5}%"></i></div><div class="gl"><span>Спокоен</span><span>В ярости</span></div></div>
+  <div class="stat-card clean-card"><div class="stat-label">Заданий с первого раза</div><div class="big"><b>${clean}</b><small>из ${tasks.length}</small></div><div class="best-line">Личный рекорд: <strong>${best===null?total:best}</strong> ${best===total?'— это он!':''}</div></div>
+ </div>
+ <div class="result-section"><div class="section-head"><h3>Ошибки в заданиях</h3><span>${tasks.length} заданий</span></div><div class="chips">${chips}</div></div>
+ <details class="grades"><summary><span>Как ставятся звёзды</span><span class="summary-note">${g[1]} из 5</span></summary><div class="tbl">${tbl}</div></details>
+ <div class="row"><button class="btn sec" id="again">Пройти ещё раз</button><button class="btn" id="home">В меню</button></div></div>`;
  $('#again').onclick=()=>{delete SAVED[LV];Object.keys(DR).forEach(k=>{if(k.startsWith(LV+':'))delete DR[k]});start(LV)};$('#home').onclick=()=>$('#back').click()}
 function mood(m,l){const r=$('#r1');r.className='robot';void r.offsetWidth;r.className='robot '+m+(l?' a'+l:'')}
 function say(t,kind){clearInterval(typer);const b=$('#bubble');b.className='bubble '+(kind||'');b.textContent='';let i=0;
  const r=$('#r1');if(!r.classList.contains('happy')&&!r.classList.contains('angry'))r.classList.add('talk');
  typer=setInterval(()=>{b.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(typer);r.classList.remove('talk')}},16)}
 function start(lv){LV=lv||LV;STEPS=[0,L1,L2,L3,L4][LV];const sv=SAVED[LV];step=sv?sv.step:0;total=sv?sv.total:0;log=sv?[...sv.log]:[];passed=sv?[...sv.passed]:STEPS.map(()=>false);if(location.hash!=="#lesson")location.hash="lesson";$('#menu').classList.add('hide');$('#lesson').classList.remove('hide');show()}
+function syncLessonChrome(){
+ const info=CATS[LV-1];if(!info)return;
+ const name=String(info[0]);
+ $('#lessonKicker').textContent=`Урок ${LV} из ${CATS.length}`;
+ $('#lessonTitle').textContent=name.charAt(0).toUpperCase()+name.slice(1);
+ $('#lessonDesc').textContent=info[1];
+ $('#stepCount').textContent=`${Math.min(step+1,STEPS.length-1)} / ${STEPS.length-1}`;
+}
 function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';mood('idle');meter(0);
  $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
+ syncLessonChrome();
  nav();
  const p=$('#panel');
  if(s.end){finish();return}
- if(!s.task){passed[step]=true;nav();say(s.say);let h='';
+ if(!s.task){passed[step]=true;nav();say(s.say);let hl='',hr='';
   if(s.code){let o='';try{o=run(s.code,s.inp||[])}catch(e){}
-   h=`<div class="lab">Пример кода</div><div class="code"><pre>${esc(s.code)}</pre></div><div class="lab">Что получится</div><div class="out"><pre>${esc(o)}</pre></div>`}
-  if(s.notes)h+='<div class="lab">Разбираем по частям</div><ul class="notes">'+s.notes.map(n=>`<li><code>${esc(n[0])}</code> — ${esc(n[1])}</li>`).join('')+'</ul>';
-  p.innerHTML=h+'<div class="row"><button class="btn" id="next">Понятно, дальше</button></div>';$('#next').onclick=()=>{step++;show()};return}
+   hl=`<div class="lab">Пример кода</div><div class="code"><pre>${esc(s.code)}</pre></div><div class="lab">Что получится</div><div class="out"><pre>${esc(o)}</pre></div>`}
+  if(s.notes)hr+='<div class="lab">Разбираем по частям</div><ul class="notes">'+s.notes.map(n=>`<li><code>${esc(n[0])}</code> — ${esc(n[1])}</li>`).join('')+'</ul>';
+  p.innerHTML=`<div class="panel-body"><div class="work demo${hl&&hr?'':' one'}">${hl?`<div class="work-col">${hl}</div>`:''}${hr?`<div class="work-col">${hr}</div>`:''}</div></div>`+'<div class="row"><button class="btn" id="next">Понятно, дальше</button></div>';$('#next').onclick=()=>{step++;show()};return}
  say(s.say);
- p.innerHTML=`<div class="task">📝 ${esc(s.task)}</div>
+ p.innerHTML=`<div class="panel-body"><div class="task">${rich(s.task)}</div>
+ <div class="work task-work one"><div class="work-col">
  <div class="keys">${(KEYS[LV]).map(k=>`<button type="button" data-k="${esc(k)}">${esc(k.trim()?k:'⇥ отступ')}</button>`).join('')}</div>
  <textarea id="ed" rows="4" placeholder="${esc(s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
  <div class="lab">Что получилось</div><div class="out" id="con"><pre> </pre></div>
+ </div></div></div>
  <div class="row"><button class="btn" id="go">Запустить ▶</button></div>`;
  const ed=$('#ed');
  const dk=LV+':'+step;
@@ -677,7 +958,7 @@ function show(){const s=STEPS[step];saveState();persist();fails=0;lastTry='';moo
 function fail(msg,s,soft){fails++;total++;log[step]=fails;const L=Math.min(fails,4);
  if(soft){mood('idle');meter(0);let t='Почти получилось! '+msg;if(fails>=2)t+='\nПодсказка: '+s.hint;if(fails>=6)t+='\nВот ответ, перепиши его сам:\n'+s.sol;say(t,'bad');return}
  mood('angry',L);meter(fails);
- let t=pick(BAD[L-1])+' '+msg;
+ let t=pick(BAD[L-1])+'\n\n'+msg;
  if(fails>=2)t+='\nПодсказка: '+s.hint;
  if(fails>=6)t+='\nВот ответ, перепиши его сам:\n'+s.sol;
  say(t,'bad');
