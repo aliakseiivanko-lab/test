@@ -118,7 +118,6 @@ canvas{display:block}
 :root[data-theme="dark"] #themeBtn .moon{display:none}
 </style><style id="bip-theme-css">
 /* Алгоритмическая лаборатория (страницы с редактором): один оттенок — индиго. */
-@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap");
 :root{
   --ink:#1b2136;--muted:#5b6383;
   --acc:#5566d4;--acc-ink:#2b3480;
@@ -1348,10 +1347,13 @@ class _A(object):
     def add_wall(self, d, *a): rb.add_wall(d, *a)
     def add_end_position(self, *a): rb.add_end_position(*a)
     def mark_cell_to_fill(self, *a): rb.mark_cell_to_fill(*a)
+    def add_filled_cell(self, *a): rb.add_filled_cell(*a)
     def save_environment_to_memory(self): rb.save_env()
 APP = _A()
 TASKS = {${TM.map(m=>`'${m[1]}': ${m[1]}`).join(',')}}
-def run_task(name, num):
+def run_task(name, num, variant=-1):
+    global TASK_VARIANT
+    TASK_VARIANT = variant
     TASKS[name](APP, num)
 def _it(x):
     for v in x:
@@ -1360,10 +1362,16 @@ def _it(x):
         rb.for_exit()
 `;
 if(typeof ROBOT_TASKS!='string')setTimeout(()=>toast('Не найден файл tasks.js — положите его рядом с robot.html'),300);
-const S={m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,ox:0,oy:0,fill:[],tofill:[],end:null,task:null,env:null,run:false,stop:false,busy:false,moving:false,speed:.4};
+const S={m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,ox:0,oy:0,fill:[],init:[],tofill:[],end:null,task:null,env:null,run:false,stop:false,busy:false,moving:false,speed:.4};
 const D={on:false,tok:0,x:0,y:0,ox:0,oy:0,dir:0,fill:[]};
 /* FS: счётчики команд робота. ta — всего команд, fa — команд внутри тела for, it — повторений for, в которых была хотя бы одна команда */
 const FS={d:0,st:[],ta:0,fa:0,it:0},act=()=>{FS.ta++;if(FS.d>0)FS.fa++},TRIAL_N=10,FOR_MIN=35/* минимум % команд робота внутри for */;
+/* для if-заданий число уникальных вариантов и очередь показа: сначала все варианты по одному разу, затем случайный */
+const IF_TRIALS={1:2,2:2,3:3,4:2,5:2,6:4,7:4,8:4,9:16,10:6,11:2,12:3,13:2,14:4,15:2,16:2,17:2,18:4,19:4,20:2},IF_KEY='robotIfVariants';
+function ifNextVariant(num){const total=IF_TRIALS[num]||1;let s={};try{s=JSON.parse(localStorage.getItem(IF_KEY))||{}}catch(e){}
+ const c=+s[num]||0,v=c<total?c:Math.floor(Math.random()*total);
+ if(c<total){s[num]=c+1;try{localStorage.setItem(IF_KEY,JSON.stringify(s))}catch(e){}}
+ return v}
 const RU={left:'влево',right:'вправо',up:'вверх',down:'вниз'};
 const bw=()=>{const w={left:[],right:[],up:[],down:[]},{m,n}=S;for(let i=1;i<=m*n;i++){if((i-1)%n==0)w.left.push(i);if(i%n==0)w.right.push(i);if(i<=n)w.up.push(i);if(i>n*(m-1))w.down.push(i)}return w};
 S.wall=bw();
@@ -1395,7 +1403,7 @@ function board(c,mode,M){
  let rx,ry;if(mode=='target'){if(M.end==null)return;[rx,ry]=cell(M.end)}else{rx=M.x+(M.ox||0);ry=M.y+(M.oy||0)}
  const s=cs*.8;g.save();g.translate(X(rx)+cs/2,Y(ry)+cs/2);g.rotate((mode=='main'||mode=='demo'?M.dir:0)*Math.PI/180);if(RI.complete)g.drawImage(RI,-s/2,-s/2,s,s);g.restore()}
 let tsig='';
-const drawT=()=>{const c=$('ct');if(!c)return;if(D.on){board(c,'demo',{...S,fill:D.fill,x:D.x,y:D.y,ox:D.ox,oy:D.oy,dir:D.dir});tsig='';return}const k=JSON.stringify([S.m,S.n,S.wall,S.tofill,S.end])+c.clientWidth+'x'+c.clientHeight;if(k==tsig)return;tsig=k;board(c,'target',{...S,fill:[]})};
+const drawT=()=>{const c=$('ct');if(!c)return;if(D.on){board(c,'demo',{...S,fill:D.fill,x:D.x,y:D.y,ox:D.ox,oy:D.oy,dir:D.dir});tsig='';return}const k=JSON.stringify([S.m,S.n,S.wall,S.init,S.tofill,S.end])+c.clientWidth+'x'+c.clientHeight;if(k==tsig)return;tsig=k;board(c,'target',{...S,fill:S.init})};
 const draw=()=>{if(S.fast)return;board($('cv'),'main',S);drawT()};
 /* панель «Результат выполнения задания»: показывается после первого неверного выполнения, скрывается при смене задания / пустом поле */
 function resShow(v){if(!v)demoStop();const p=$('tp');if(p.classList.contains('hid')==!v)return;p.classList.toggle('hid',!v);tsig='';draw()}
@@ -1411,21 +1419,22 @@ const A={move_up:()=>step(0,-1,0,'up'),move_down:()=>step(0,1,180,'down'),move_l
  move:(dx,dy,a)=>move(dx,dy,a),fill_cell:()=>{act();S.fill.push(pos());draw()},pos,
  goto:(...a)=>{if(!okc(a))return toast('Недопустимая ячейка');const c=cellNo(a);S.x=(c-1)%S.n;S.y=((c-1)/S.n)|0;draw()},
  start_pos:(...a)=>{if(!okc(a))return toast('Недопустимая ячейка');const c=cellNo(a);S.x=S.sx=(c-1)%S.n;S.y=S.sy=((c-1)/S.n)|0;draw()},
- field:(m,n)=>{S.m=m;S.n=n;S.wall=bw();S.fill=[];S.tofill=[];S.end=null;S.x=S.sx=Math.min(S.x,n-1);S.y=S.sy=Math.min(S.y,m-1);draw()},
+ field:(m,n)=>{S.m=m;S.n=n;S.wall=bw();S.fill=[];S.init=[];S.tofill=[];S.end=null;S.x=S.sx=Math.min(S.x,n-1);S.y=S.sy=Math.min(S.y,m-1);draw()},
  add_wall:(d,...a)=>{d=String(d).replace(/[()]/g,'');if(S.wall[d]&&okc(a)){const c=cellNo(a);if(!S.wall[d].includes(c))S.wall[d].push(c);draw()}},
  add_end_position:(...a)=>{if(!okc(a))return toast('Недопустимая позиция');S.end=cellNo(a);draw()},
  mark_cell_to_fill:(...a)=>{if(okc(a)){const c=cellNo(a);if(!S.tofill.includes(c))S.tofill.push(c);draw()}},
  cell_is_filled:()=>S.fill.includes(pos()),
- task:s=>{s=String(s);const num=+s.replace(/\D/g,''),ty=s.replace(/[^a-zA-Z]/g,'');if(!/^(algo|for|while|if|cif)$/.test(ty)||num<1||num>(TC[ty]||0))return toast('Task '+s+' not found.');
+ task:s=>{s=String(s);const num=+s.replace(/\D/g,''),ty=s.replace(/[^a-zA-Z]/g,'');if(!/^(algo|for|while|if|cif)$/.test(ty)||num<1||num>(TC[ty]||0))return toast('Task '+s+' not found.');if(S.fast)return;
   if(!sameTask(ty,num)){resShow(false);S.done=false}S.task={type:ty,num};clearTask();pyTask(ty+'_task_'+num,num);sel(ty+num);stat('Задание '+ty+num)}};
 ['left','right','up','down'].forEach(d=>{A['wall_'+d]=()=>wallf(d)});
 /* ---------- окружение и задания ---------- */
-function clearTask(){if(!S.fast)demoStop();S.fill=[];S.tofill=[];S.end=null;S.wall=bw();S.x=S.sx;S.y=S.sy;S.dir=0;draw()}
-function saveEnv(){S.env=JSON.parse(JSON.stringify({robot_start_pos:[S.x,S.y],filled_cells:S.fill,walls:S.wall,grid_size:[S.m,S.n],end_position:S.end,cells_to_fill:S.tofill}))}
-function loadEnv(){const e=S.env;if(!e)return;[S.m,S.n]=e.grid_size;S.x=S.sx=e.robot_start_pos[0];S.y=S.sy=e.robot_start_pos[1];S.fill=[...e.filled_cells];S.tofill=[...e.cells_to_fill];S.end=e.end_position;S.wall=JSON.parse(JSON.stringify(e.walls));S.dir=0}
-function pyTask(name,num){const m=Sk.importModule('robot_tasks',false,false);Sk.misceval.callsimArray(m.$d.run_task,[new Sk.builtin.str(name),new Sk.builtin.int_(num)]);draw()}
-function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
-function reloadTask(){S.fill=[];S.tofill=[];S.end=null;S.wall=bw();if(S.task.type=='custom')loadEnv();else pyTask(S.task.type+'_task_'+S.task.num,S.task.num);draw()}
+function clearTask(){if(!S.fast)demoStop();S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();S.x=S.sx;S.y=S.sy;S.dir=0;draw()}
+function addFilled(...a){if(!okc(a))return;const c=cellNo(a);if(!S.init.includes(c))S.init.push(c);if(!S.fill.includes(c))S.fill.push(c);draw()}
+function saveEnv(){S.env=JSON.parse(JSON.stringify({robot_start_pos:[S.x,S.y],filled_cells:S.init,walls:S.wall,grid_size:[S.m,S.n],end_position:S.end,cells_to_fill:S.tofill}))}
+function loadEnv(){const e=S.env;if(!e)return;[S.m,S.n]=e.grid_size;S.x=S.sx=e.robot_start_pos[0];S.y=S.sy=e.robot_start_pos[1];S.init=[...(e.filled_cells||[])];S.fill=[...S.init];S.tofill=[...e.cells_to_fill];S.end=e.end_position;S.wall=JSON.parse(JSON.stringify(e.walls));S.dir=0}
+function pyTask(name,num,variant){const m=Sk.importModule('robot_tasks',false,false);Sk.misceval.callsimArray(m.$d.run_task,[new Sk.builtin.str(name),new Sk.builtin.int_(num),new Sk.builtin.int_(variant==null?-1:variant)]);draw()}
+function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n,t=='if'?ifNextVariant(n):undefined)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
+function reloadTask(variant){S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();if(S.task.type=='custom')loadEnv();else pyTask(S.task.type+'_task_'+S.task.num,S.task.num,S.task.type=='if'?(variant==null?ifNextVariant(S.task.num):variant):undefined);draw()}
 const usesFor=c=>/^\s*for\b.*\bin\b.*:/m.test(c.replace(/("""|''')[\s\S]*?\1/g,'').replace(/"[^"\n]*"|'[^'\n]*'/g,'').replace(/#.*$/gm,''));
 /* for: заголовок цикла оборачивается генератором _it(), он отмечает, что команды робота выполняются именно в теле цикла */
 function instrFor(code){return code.split('\n').map(l=>{const m=l.match(/^(\s*)for\s+(.+?)\s+in\s+/);if(!m)return l;
@@ -1434,28 +1443,30 @@ function instrFor(code){return code.split('\n').map(l=>{const m=l.match(/^(\s*)f
   if(c=='"'||c=="'")q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;else if(c==':'&&d==0){e=p;break}}
  return e<0?l:m[0]+'_it('+l.slice(m[0].length,e)+')'+l.slice(e)}).join('\n')}
 const forOK=()=>FS.fa>0&&FS.it>=2&&FS.fa*100>=FS.ta*FOR_MIN;
-const envSig=()=>JSON.stringify([S.m,S.n,S.wall,S.tofill,S.end,S.sx,S.sy]);
-const whyBad=()=>{const r=[];if(S.end!=null&&pos()!=S.end)r.push('робот не достиг конечной позиции');if(!S.tofill.every(c=>S.fill.includes(c)))r.push('не все клетки закрашены');if(!S.fill.every(c=>S.tofill.includes(c)))r.push('есть лишние закрашенные клетки');return r.join(', ')};
+const envSig=()=>JSON.stringify([S.m,S.n,S.wall,S.init,S.tofill,S.end,S.sx,S.sy]);
+const whyBad=()=>{const r=[];if(S.end!=null&&pos()!=S.end)r.push('робот не достиг конечной позиции');if(!S.tofill.every(c=>S.fill.includes(c)))r.push('не все клетки закрашены');if(!S.fill.every(c=>S.tofill.includes(c)||S.init.includes(c)))r.push('есть лишние закрашенные клетки');return r.join(', ')};
 /* один тихий прогон программы на текущем поле: null — верно, 'STOP' — остановлено, иначе текст ошибки */
-async function runOnce(code){S.stop=false;S.run=true;S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];const t0=performance.now();
+async function runOnce(code){S.stop=false;S.run=true;S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];const t0=performance.now();
  try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true),{'*':()=>{if(S.stop)throw 'STOP';if(performance.now()-t0>5000)throw 'TIMEOUT'}})}
  catch(e){if(e==='STOP'||S.stop)return 'STOP';if(e==='TIMEOUT')return 'программа не завершилась (бесконечный цикл?)';return String(e).replace(/ on line \d+$/,'').replace(/^Exception: /,'')}
  finally{S.run=false}
  return whyBad()||null}
 /* Контрольные прогоны на других (случайно сгенерированных) вариантах поля: решение, подогнанное под один вариант, не пройдёт */
 async function trials(code){
- const snap=JSON.parse(JSON.stringify({m:S.m,n:S.n,wall:S.wall,tofill:S.tofill,end:S.end,fill:S.fill,x:S.x,y:S.y,sx:S.sx,sy:S.sy,dir:S.dir}));
+ const snap=JSON.parse(JSON.stringify({m:S.m,n:S.n,wall:S.wall,init:S.init,tofill:S.tofill,end:S.end,fill:S.fill,x:S.x,y:S.y,sx:S.sx,sy:S.sy,dir:S.dir}));
+ const isIf=S.task&&S.task.type=='if',need=isIf?(IF_TRIALS[S.task.num]||4):TRIAL_N;
  const seen=new Set([envSig()]);let idle=0,bad=null;stat('Проверка на других вариантах поля…','blue');
  S.fast=true;
- try{while(seen.size<TRIAL_N&&idle<30){reloadTask();S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];const k=envSig();
+ let vi=0;
+ try{while(seen.size<need&&idle<30){reloadTask(isIf?vi++:undefined);S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];const k=envSig();
    if(seen.has(k)){idle++;continue}seen.add(k);idle=0;
    const r=await runOnce(code);if(r){bad=r;break}}}
  catch(e){console.error(e)}
  finally{S.fast=false}
  if(bad==='STOP')return{stopped:true};
- if(bad){S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];tsig='';draw();try{startDemo()}catch(e){}return{bad,n:seen.size}}
+ if(bad){Object.assign(S,snap);tsig='';draw();return{bad,n:seen.size}}
  Object.assign(S,snap);tsig='';draw();return{ok:true,n:seen.size}}
-async function check(src,code){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)),p=pos()==S.end,f=!(S.task&&S.task.type=='for')||forOK();
+async function check(src,code){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)||S.init.includes(c)),p=pos()==S.end,f=!(S.task&&S.task.type=='for')||forOK();
  let ex=null;
  if(p&&a&&b&&f&&S.task&&S.task.type!='custom'&&!/\binput\s*\(/.test(src||'')){ex=await trials(code);if(ex.stopped){stat('Выполнение остановлено','red');return}}
  if(p&&a&&b&&f&&(!ex||ex.ok)){S.done=true;updProg();stat('Задание выполнено!'+(ex&&ex.n>1?' (проверено на вариантах поля: '+ex.n+')':''),'green');msg('')}
@@ -1476,7 +1487,7 @@ function solve(){
   bfs=s=>{const dist=new Array(N+1).fill(Infinity),prv=new Array(N+1).fill(null);dist[s]=0;const q=[s];
    for(let h=0;h<q.length;h++){const p=q[h];for(const d of DIRS){if(!can(p,d.n))continue;const np=p+d.dx+d.dy*n;if(np<1||np>N||dist[np]!==Infinity)continue;dist[np]=dist[p]+1;prv[np]=[p,d];q.push(np)}}
    return{dist,prv}};
- const T=[...new Set(S.tofill)],K=T.length;if(!K&&S.end==null)return null;
+ const T=[...new Set(S.tofill)].filter(c=>!S.init.includes(c)),K=T.length;if(!K&&S.end==null)return null;
  const nodes=[pos(),...T];if(S.end!=null)nodes.push(S.end);
  const B=nodes.map(bfs),e=S.end!=null?K+1:-1,d=(i,j)=>B[i].dist[nodes[j]],order=[];
  if(K){
@@ -1499,6 +1510,31 @@ function solve(){
 /* Эталонные алгоритмы (с условиями) для заданий if и cif. r — «виртуальный робот»: up/down/left/right/fill и датчики wu/wd/wl/wr (стена сверху/снизу/слева/справа) */
 const OPP={up:'down',down:'up',left:'right',right:'left'};
 const ALG={
+ /* while: робот идёт так, как задумано в задании (по коридору / закрашенным клеткам), а не кратчайшим путём */
+ while:{
+  1:r=>{while(!r.wr())r.right()},
+  2:r=>{while(!r.wr()){r.fill();r.right()}},
+  3:r=>{while(!r.wr()){r.right();r.fill()}},
+  4:r=>{r.fill();while(!r.wr()){r.right();r.fill()}},
+  5:r=>{while(!r.wr()){r.right();r.down();r.fill()}},
+  6:r=>{for(const d of['right','down','left','up'])while(!r['w'+d[0]]()){r[d]();r.fill()}},
+  7:r=>{while(r.wd())r.right()},
+  8:r=>{r.fill();for(const d of['right','down','right'])while(!r['w'+d[0]]()){r[d]();r.fill()}},
+  9:r=>{while(!r.wr())r.right();while(r.wr()){r.fill();r.up()}r.right();r.fill();while(!r.wd()){r.down();r.fill()}},
+  10:r=>{while(!r.wr())r.right();r.fill();while(r.wr()){r.up();r.fill()}r.right();r.fill();while(r.wd()){r.right();r.fill()}
+    while(!r.wd()){r.down();r.fill()}while(!r.wr())r.right()},
+  11:r=>{while(r.filled())r.right();r.left();while(r.filled())r.down()},
+  12:r=>{while(!r.wr()){r.right();if(!r.wu()){r.up();r.fill();r.down()}}},
+  13:r=>{r.fill();for(const d of['down','right'])while(!r['w'+d[0]]()){r[d]();r.fill()}},
+  14:r=>{r.fill();for(const d of['down','right','up'])while(!r['w'+d[0]]()){r[d]();r.fill()}},
+  15:r=>{r.fill();while(!r.wr()){r.right();r.up();r.fill()}},
+  16:r=>{while(!r.wd())r.down();while(r.wd())r.right();while(!r.wd())r.down();while(!r.wr())r.right()},
+  17:r=>{while(r.wd())r.left();r.right();while(r.wd()){r.fill();r.right()}r.left();while(r.wd())r.left()},
+  18:r=>{r.fill();for(const d of['right','down','left','up'])while(!r['w'+d[0]]()){r[d]();r.fill()}},
+  19:r=>{while(r.wr()){r.fill();r.up();r.right();r.down()}},
+  20:r=>{const D4=['right','down','left','up'];let i=0;r.fill();
+    while(!r['w'+D4[i%4][0]]()){while(!r['w'+D4[i%4][0]]()){r[D4[i%4]]();r.fill()}i++}}
+ },
  if:{
   1:r=>{if(r.wr())r.fill()},
   2:r=>{r.left();r.left();if(r.wl())r.fill()},
@@ -1509,8 +1545,18 @@ const ALG={
   7:r=>{if(!r.wu())r.up();else if(!r.wd())r.down();else if(!r.wl())r.left();else r.right();r.fill()},
   8:r=>{const v=r.wu(),h=r.wl();if(v)r.down();else r.up();if(h)r.right();else r.left()},
   9:r=>{r.fill();for(const d of['up','down','left','right']){r[d]();if(r['w'+d[0]]())r.fill();r[OPP[d]]()}},
-  10:r=>{for(const v of['up','down'])for(const h of['left','right']){r[v]();r[h]();if(r['w'+v[0]]()&&r['w'+h[0]]())r.fill();r[OPP[h]]();r[OPP[v]]()}}
- },
+  10:r=>{for(const v of['up','down'])for(const h of['left','right']){r[v]();r[h]();if(r['w'+v[0]]()&&r['w'+h[0]]())r.fill();r[OPP[h]]();r[OPP[v]]()}},
+  11:r=>{if(r.filled()){r.right();r.fill();r.left()}else{r.up();r.fill();r.down()}},
+  12:r=>{if(r.wu())r.down();else if(r.wl())r.right();else r.left();r.fill()},
+  13:r=>{r.left();if(!r.filled()){r.right();r.right()}},
+  14:r=>{r.right();r.right();if(r.wu()&&r.wd())r.fill();r.right();r.right()},
+  15:r=>{if(r.wu())r.down();else r.up();r.left();r.left();r.fill()},
+  16:r=>{r.right();r.right();r.right();if(!r.filled())r.fill();r.right();r.right();r.right()},
+  17:r=>{if(r.filled()||r.wd()){r.right();r.fill();r.left()}},
+  18:r=>{const v=r.wu(),h=r.wl();if(v)r.down();else r.up();if(h)r.right();else r.left();r.fill()},
+  19:r=>{r.right();r.up();if(r.filled()){r.down();r.down();r.fill();r.up()}else{r.fill();r.down()}r.right();r.right();r.up();if(r.filled()){r.down();r.down();r.fill();r.up()}else{r.fill();r.down()}r.right()},
+  20:r=>{if(r.wu()){r.right();r.right();r.fill()}else{r.left();r.left();r.fill()}}
+  },
  cif:{
   1:r=>{while(!r.wr()){r.right();if(r.wu())r.fill()}},
   2:r=>{while(!r.wr()){r.right();if(r.wu()||r.wd())r.fill()}},
@@ -1522,8 +1568,13 @@ const ALG={
   8:r=>{if(r.wu()){while(!r.wr())r.right();while(!r.wd())r.down()}else{while(!r.wl())r.left();while(!r.wu())r.up()}},
   9:r=>{while(!r.wu())r.up();if(r.wl()){while(!r.wr())r.right()}else{while(!r.wl())r.left()}},
   10:r=>{while(r.wl())r.down();r.right();
-   if(r.wr()){while(r.wr())r.down();r.up()}else{r.left();r.up()}}
- }};
+    if(r.wr()){while(r.wr())r.down();r.up()}else{r.left();r.up()}},
+  11:r=>{for(let i=0;i<4;i++){const d=i%2?'right':'left',w=i%2?'wr':'wl';while(!r[w]()){if(r.wd())r.fill();r[d]()}if(r.wd())r.fill();r.down()}while(!r.wl())r.left()},
+  12:r=>{while(true){if(r.wl()){while(!r.filled()){r.fill();r.right()}while(!r.wr())r.right()}else{while(!r.filled()){r.fill();r.left()}while(!r.wl())r.left()}if(r.wd())break;r.down()}},
+  13:r=>{while(true){if(r.wl()){while(!r.filled())r.right();r.right();while(!r.filled()){r.fill();r.right()}while(!r.wr())r.right()}else{while(!r.filled())r.left();r.left();while(!r.filled()){r.fill();r.left()}while(!r.wl())r.left()}if(r.wd())break;r.down()}},
+  14:r=>{while(true){while(!r.wr()&&!r.filled())r.right();if(r.filled()){while(!r.wr()){r.right();r.fill()}}if(r.wd())break;r.down();while(!r.wl())r.left()}},
+  15:r=>{for(let row=0;row<S.m;row++){if(r.filled()){while(!r.wr()){r.right();r.fill()}}else{while(!r.wr())r.right()}if(row<S.m-1){r.down();while(!r.wl())r.left()}}}
+  }};
 /* Запуск эталонного алгоритма на копии поля; результат проверяется, иначе берётся обычный поиск маршрута */
 function refAlgo(){
  const f=S.task&&ALG[S.task.type]&&ALG[S.task.type][S.task.num];if(!f)return null;
@@ -1531,10 +1582,10 @@ function refAlgo(){
  const q=()=>st.y*n+st.x+1,
   wall=d=>{const p=q();return d=='left'?W.left.includes(p)||W.right.includes(p-1):d=='right'?W.right.includes(p)||W.left.includes(p+1):
    d=='down'?W.down.includes(p)||W.up.includes(p+n):W.up.includes(p)||W.down.includes(p-n)},
-  R={fill(){fl.push(q());acts.push('F')},wu:()=>wall('up'),wd:()=>wall('down'),wl:()=>wall('left'),wr:()=>wall('right')};
+  R={fill(){fl.push(q());acts.push('F')},wu:()=>wall('up'),wd:()=>wall('down'),wl:()=>wall('left'),wr:()=>wall('right'),filled:()=>S.init.includes(q())||fl.includes(q())};
  for(const a of DIRS)R[a.n]=()=>{if(++guard>3000||wall(a.n))throw 0;st.x+=a.dx;st.y+=a.dy;acts.push(a)};
  try{f(R)}catch(e){return null}
- const ok=(S.end==null||q()==S.end)&&new Set(fl).size==fl.length&&fl.length==S.tofill.length&&S.tofill.every(c=>fl.includes(c));
+ const ok=(S.end==null||q()==S.end)&&new Set(fl).size==fl.length&&fl.every(c=>S.tofill.includes(c)||S.init.includes(c))&&S.tofill.every(c=>fl.includes(c)||S.init.includes(c));
  return ok?acts:null}
 function dmove(a,tok){return new Promise(res=>{D.dir=a.a;const T=Math.max(1,S.speed*1000),t0=performance.now();
  (function f(t){if(D.tok!==tok)return res();const k=Math.min(1,(t-t0)/T);D.ox=a.dx*k;D.oy=a.dy*k;drawT();
@@ -1544,8 +1595,9 @@ async function demoRun(acts,tok){
  for(const a of acts){if(D.tok!==tok)return;
   if(a==='F'){const p=D.y*S.n+D.x+1;if(!D.fill.includes(p))D.fill.push(p);drawT();await sleep(Math.max(40,S.speed*500))}
   else await dmove(a,tok)}}
-function startDemo(){demoStop();const acts=refAlgo()||solve();if(!acts)return;
- resShow(true);D.x=S.x;D.y=S.y;D.ox=D.oy=0;D.dir=0;D.fill=[];D.on=true;const tok=++D.tok;tsig='';drawT();demoRun(acts,tok)}
+function startDemo(){demoStop();/* для while/if/cif кратчайший путь не показываем: он не соответствует смыслу задания */
+ const acts=S.task&&ALG[S.task.type]?refAlgo():solve();if(!acts)return;
+ resShow(true);D.x=S.x;D.y=S.y;D.ox=D.oy=0;D.dir=0;D.fill=[...S.init];D.on=true;const tok=++D.tok;tsig='';drawT();demoRun(acts,tok)}
 /* ---------- Python (Skulpt) ---------- */
 const py=v=>v===undefined?Sk.builtin.none.none$:Sk.ffi.remapToPy(v);
 const susp=p=>{const s=new Sk.misceval.Suspension();s.resume=()=>{if(s.data.error)throw s.data.error;return s.data.result};s.data={type:'Sk.promise',promise:p};return s};
@@ -1553,7 +1605,7 @@ const wrap=f=>new Sk.builtin.func(function(){const r=f(...[...arguments].map(v=>
 Sk.configure({output:t=>{if(S.fast)return;$('out').textContent+=t;$('out').scrollTop=1e9},read:x=>{if(!Sk.builtinFiles||!Sk.builtinFiles.files[x])throw "File not found: '"+x+"'";return Sk.builtinFiles.files[x]},
  inputfun:p=>{const v=prompt(p||'Введите значение:');if(v===null)throw new Sk.builtin.ValueError('Ввод отменен');return v},inputfunTakesPrompt:true,__future__:Sk.python3,yieldLimit:100});
 Object.keys(A).forEach(k=>Sk.builtins[k]=wrap(A[k]));
-const RB={start_pos:A.start_pos,clear_task:clearTask,field:A.field,add_wall:A.add_wall,add_end_position:A.add_end_position,mark_cell_to_fill:A.mark_cell_to_fill,save_env:saveEnv,for_enter:()=>{FS.st.push(FS.ta);FS.d++},for_exit:()=>{const s=FS.st.pop();FS.d=Math.max(0,FS.d-1);if(FS.ta>s)FS.it++}};
+const RB={start_pos:A.start_pos,clear_task:clearTask,field:A.field,add_wall:A.add_wall,add_end_position:A.add_end_position,mark_cell_to_fill:A.mark_cell_to_fill,add_filled_cell:addFilled,save_env:saveEnv,for_enter:()=>{FS.st.push(FS.ta);FS.d++},for_exit:()=>{const s=FS.st.pop();FS.d=Math.max(0,FS.d-1);if(FS.ta>s)FS.it++}};
 window.__rb=()=>{const m={};for(const k in RB)m[k]=wrap(RB[k]);return m};
 Sk.builtinFiles.files['src/lib/rb.js']='var $builtinmodule=function(){return window.__rb()}';Sk.builtinFiles.files['src/lib/robot_tasks.py']=PY;
 const CM='move_up|move_down|move_left|move_right|fill_cell|cell_is_filled|wall_up|wall_down|wall_left|wall_right';
@@ -1582,7 +1634,7 @@ function pyrobFix(src){const ok=PYROB_OK(),L=src.split('\n');let err=null;
  return{code:L.join('\n'),err}}
 async function run(){
  if(S.busy)return;T[cur].t=$('ta').value;const pr=pyrobFix($('ta').value);let code=pre(pr.code);if(S.task&&S.task.type=='for')code=instrFor(code);
- S.stop=false;if(S.done){S.done=false;updProg()}$('out').textContent='';msg('');S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[];
+ S.stop=false;if(S.done){S.done=false;updProg()}$('out').textContent='';msg('');S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];
  if(pr.err){$('out').innerHTML+=`<span style="color:#c00">${esc('Ошибка в строке '+pr.err.ln+': '+pr.err.msg)}</span>`;stat('Ошибка выполнения','red');hl(pr.err.ln);return}
  try{if(S.task){reloadTask();stat('Задание '+S.task.type+S.task.num,'blue')}else stat('Задание не выбрано')}catch(e){toast('Ошибка: '+e)}
  draw();if(S.end!=null)showTarget();try{startDemo()}catch(e){console.error(e)}FS.d=0;FS.st=[];FS.ta=FS.fa=FS.it=0;try{Sk.builtins._it=Sk.importModule('robot_tasks',false,false).$d._it}catch(e){console.error(e)}S.run=true;S.busy=true;
@@ -1593,7 +1645,7 @@ async function run(){
   $('out').innerHTML+=`<span style="color:#c00">${esc((ln?'Ошибка в строке '+ln+': ':'')+m)}</span>`;stat('Ошибка выполнения','red');if(ln)hl(ln)}}
  finally{S.run=false;S.busy=false;S.moving=false;draw()}}
 const stop=()=>{S.stop=true;S.run=false;demoStop()};
-function reset(){stop();S.m=S.n=5;S.x=S.y=S.sx=S.sy=0;S.dir=0;S.fill=[];S.tofill=[];S.end=null;S.wall=bw();S.task=null;S.done=false;resShow(false);msg('');T[cur].t='';$('ta').value='';hlRender();persist();stat('Поле сброшено');sel('None');draw()}
+function reset(){stop();S.m=S.n=5;S.x=S.y=S.sx=S.sy=0;S.dir=0;S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();S.task=null;S.done=false;resShow(false);msg('');T[cur].t='';$('ta').value='';hlRender();persist();stat('Поле сброшено');sel('None');draw()}
 /* ---------- окна внутри страницы ---------- */
 let Z=100;
 function win(id,title,html,w,h,x,y){let e=$(id);if(e){e.style.zIndex=++Z;return e}
@@ -1676,26 +1728,28 @@ addEventListener('keydown',e=>{const c=RKEY[e.key];if(!c||!$('wr')||S.busy||e.ct
 /* ---------- редактор окружения ---------- */
 const strip=()=>{const b=bw(),w={};for(const d in b)w[d]=S.wall[d].filter(c=>!b[d].includes(c));return w};
 function openEditor(){
- const E={m:S.m,n:S.n,wall:strip(),tofill:[...S.tofill],end:S.end,x:S.x,y:S.y};
+ const E={m:S.m,n:S.n,wall:strip(),fill:[...S.init],tofill:[...S.tofill],end:S.end,x:S.x,y:S.y};
  const e=win('we','Редактор окружения',`<canvas id="ce" class="cw"></canvas><div class="rw">Строки: <input type="range" id="er" min="1" max="20" value="${E.m}"><b id="ev">${E.m}</b> Столбцы: <input type="range" id="ec" min="1" max="20" value="${E.n}"><b id="eh">${E.n}</b></div>
+ <div class="rw">ЛКМ ставит: <label><input type="radio" name="pm" value="tofill" checked> клетку, которую нужно закрасить</label> <label><input type="radio" name="pm" value="fill"> уже закрашенную клетку</label></div>
  <div class="rw"><button id="ok">Применить</button><button id="no">Отмена</button><small>ЛКМ — клетка для закраски · ПКМ — конечная позиция · у края клетки — стена · робота можно перетащить</small></div>`,560,620,Math.max(10,innerWidth/2-280),30);
  const cv=$('ce'),redraw=()=>board(cv,'edit',E);let drag=0;
  const hit=ev=>{const r=cv.getBoundingClientRect(),{gx,gy,cs}=E.g,px=ev.clientX-r.left-gx,py=ev.clientY-r.top-gy,j=Math.floor(px/cs),i=Math.floor(py/cs);return j<0||i<0||j>=E.n||i>=E.m?null:{j,i,rx:px-j*cs,ry:py-i*cs,c:i*E.n+j+1}};
  cv.onmousedown=ev=>{if(ev.button)return;const h=hit(ev);if(!h)return;const cs=E.g.cs,d=h.rx<6?'left':h.rx>cs-6?'right':h.ry<6?'up':h.ry>cs-6?'down':0;
   if(d){const w=E.wall[d],k=w.indexOf(h.c);k<0?w.push(h.c):w.splice(k,1)}else if(h.j==E.x&&h.i==E.y)drag=1;
-  else{const k=E.tofill.indexOf(h.c);if(k<0){if(E.end==h.c)E.end=null;E.tofill.push(h.c)}else E.tofill.splice(k,1)}redraw()};
+  else{const key=e.querySelector('input[name=pm]:checked').value,other=key=='fill'?'tofill':'fill',k=E[key].indexOf(h.c);
+   if(k<0){E[key].push(h.c);const o=E[other].indexOf(h.c);if(o>=0)E[other].splice(o,1);if(key=='tofill'&&E.end==h.c)E.end=null}else E[key].splice(k,1)}redraw()};
  cv.onmousemove=ev=>{if(!drag)return;const h=hit(ev);if(h){E.x=h.j;E.y=h.i;redraw()}};cv.onmouseup=cv.onmouseleave=()=>drag=0;
  cv.oncontextmenu=ev=>{ev.preventDefault();const h=hit(ev);if(!h)return;if(E.end==h.c)E.end=null;else{const k=E.tofill.indexOf(h.c);if(k>=0)E.tofill.splice(k,1);E.end=h.c}redraw()};
  const rsz=(m,n)=>{const rm=c=>{if(c==null)return null;const r=((c-1)/E.n)|0,k=(c-1)%E.n;return r<m&&k<n?r*n+k+1:null};
-  for(const d in E.wall)E.wall[d]=E.wall[d].map(rm).filter(c=>c!=null);E.tofill=E.tofill.map(rm).filter(c=>c!=null);E.end=rm(E.end);E.x=Math.min(E.x,n-1);E.y=Math.min(E.y,m-1);E.m=m;E.n=n;$('ev').textContent=m;$('eh').textContent=n;redraw()};
+  for(const d in E.wall)E.wall[d]=E.wall[d].map(rm).filter(c=>c!=null);E.tofill=E.tofill.map(rm).filter(c=>c!=null);E.fill=E.fill.map(rm).filter(c=>c!=null);E.end=rm(E.end);E.x=Math.min(E.x,n-1);E.y=Math.min(E.y,m-1);E.m=m;E.n=n;$('ev').textContent=m;$('eh').textContent=n;redraw()};
  $('er').oninput=()=>rsz(+$('er').value,E.n);$('ec').oninput=()=>rsz(E.m,+$('ec').value);new ResizeObserver(redraw).observe(cv);redraw();
- $('ok').onclick=()=>{S.m=E.m;S.n=E.n;S.wall=bw();for(const d in E.wall)E.wall[d].forEach(c=>{if(!S.wall[d].includes(c))S.wall[d].push(c)});S.tofill=E.tofill;S.end=E.end;S.x=S.sx=E.x;S.y=S.sy=E.y;S.fill=[];S.dir=0;
+ $('ok').onclick=()=>{S.m=E.m;S.n=E.n;S.wall=bw();for(const d in E.wall)E.wall[d].forEach(c=>{if(!S.wall[d].includes(c))S.wall[d].push(c)});S.tofill=E.tofill;S.end=E.end;S.x=S.sx=E.x;S.y=S.sy=E.y;S.init=[...E.fill];S.fill=[...E.fill];S.dir=0;
   saveEnv();S.task={type:'custom',num:1};resShow(false);sel('Custom');stat('Пользовательское окружение','blue');msg('');draw();e.remove()};
  $('no').onclick=()=>e.remove()}
 function loadEnvFile(txt){let e;try{e=JSON.parse(txt)}catch(_){try{e=JSON.parse(txt.replace(/^\s*#.*$/gm,'').replace(/\(/g,'[').replace(/\)/g,']').replace(/'/g,'"').replace(/\bNone\b/g,'null').replace(/\bTrue\b/g,'true').replace(/\bFalse\b/g,'false').replace(/,\s*([\]}])/g,'$1'))}catch(_2){return toast('Ошибка: неподдерживаемый формат файла')}}
  if(!e||typeof e!='object')return toast('Ошибка: неверный формат данных');if(e.grid_size)[S.m,S.n]=e.grid_size;S.wall=bw();
  if(e.walls)for(const d in S.wall)(e.walls[d]||[]).forEach(c=>{if(!S.wall[d].includes(c))S.wall[d].push(c)});
- S.fill=e.filled_cells||[];S.tofill=e.cells_to_fill||[];S.end=e.end_position??null;[S.x,S.y]=e.robot_start_pos||[S.x,S.y];S.sx=S.x;S.sy=S.y;S.dir=0;
+ S.init=[...(e.filled_cells||[])];S.fill=[...S.init];S.tofill=e.cells_to_fill||[];S.end=e.end_position??null;[S.x,S.y]=e.robot_start_pos||[S.x,S.y];S.sx=S.x;S.sy=S.y;S.dir=0;
  saveEnv();S.task={type:'custom',num:1};resShow(false);sel('своё');msg('');stat('Пользовательское окружение','blue');draw();toast('Окружение успешно загружено')}
 /* ---------- автоподсказки команд ---------- */
 const AC=[['move_up','вверх на 1 клетку',2],['move_down','вниз',2],['move_left','влево',2],['move_right','вправо',2],['fill_cell','закрасить клетку',2],
@@ -1753,14 +1807,14 @@ function hlRender(){const ta=$('ta'),v=ta.value;let o='',i=0,m;HX.lastIndex=0;
 $('ta').addEventListener('scroll',()=>{hv.scrollTop=$('ta').scrollTop;hv.scrollLeft=$('ta').scrollLeft});
 new ResizeObserver(hlRender).observe($('ta'));
 /* ---------- состояние поля у каждой вкладки ---------- */
-const SK=['m','n','x','y','sx','sy','dir','fill','tofill','end','wall','task','env','done'];
+const SK=['m','n','x','y','sx','sy','dir','fill','init','tofill','end','wall','task','env','done'];
 function updProg(){try{const e=$('prog');if(!e)return;let tot=0,ok=0;T.forEach((t,i)=>{const s=i==cur?S:(t.v&&t.v.s);if(s&&s.task&&s.task.type!='custom'){tot++;if(s.done)ok++}});e.textContent='✔ Решено: '+ok+'/'+tot;e.className=tot&&ok==tot?'all':''}catch(_){}}
 
 const snap=()=>({s:JSON.parse(JSON.stringify(SK.reduce((o,k)=>(o[k]=S[k],o),{}))),st:$('stat').textContent,sc:$('stat').style.color,mg:$('msg').textContent,sl:$('sel').textContent,o:$('out').innerHTML,r:!$('tp').classList.contains('hid')});
 const canLeave=()=>!S.busy||(toast('Сначала остановите выполнение программы'),false);
 function loadV(v){demoStop();const w=$('we');if(w)w.remove();S.stop=S.run=S.moving=false;S.ox=S.oy=0;
- if(v){Object.assign(S,JSON.parse(JSON.stringify(v.s)));$('stat').textContent=v.st;$('stat').style.color=v.sc;$('msg').textContent=v.mg;$('sel').textContent=v.sl;$('out').innerHTML=v.o;resShow(!!v.r)}
- else{Object.assign(S,{m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,fill:[],tofill:[],end:null,task:null,env:null,done:false});S.wall=bw();$('out').textContent='';msg('');stat('Задание не выбрано');sel('None');resShow(false)}
+ if(v){Object.assign(S,{init:[]},JSON.parse(JSON.stringify(v.s)));$('stat').textContent=v.st;$('stat').style.color=v.sc;$('msg').textContent=v.mg;$('sel').textContent=v.sl;$('out').innerHTML=v.o;resShow(!!v.r)}
+ else{Object.assign(S,{m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,fill:[],init:[],tofill:[],end:null,task:null,env:null,done:false});S.wall=bw();$('out').textContent='';msg('');stat('Задание не выбрано');sel('None');resShow(false)}
  tsig='';draw()}
 function goTab(i){if(i==cur||!canLeave())return;T[cur].t=$('ta').value;T[cur].v=snap();cur=i;loadV(T[cur].v);tabs();persist()}
 /* ---------- вкладки с кодом и файлы ---------- */
